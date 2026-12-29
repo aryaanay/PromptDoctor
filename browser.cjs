@@ -4,7 +4,7 @@ const fs=require('node:fs'),path=require('node:path'),os=require('node:os')
 const assert=require('node:assert/strict')
 const source=path.resolve(__dirname,'extension')
 const fixtures=[
- ['chatgpt.com','<textarea id="prompt-textarea"></textarea>','light'],
+ ['chatgpt.com','<div class="ProseMirror" data-composer-markdown contenteditable="true"></div>','light'],
  ['claude.ai','<div class="ProseMirror" contenteditable="true"></div>','dark'],
  ['gemini.google.com','<rich-textarea><div contenteditable="true"></div></rich-textarea>','light']
 ]
@@ -17,7 +17,7 @@ async function check(dir,inspect){
   const width=mobile?390:1060,height=mobile?820:740
   await p.setViewportSize({width,height})
   await p.emulateMedia({colorScheme:theme})
-  const chat=site==='chatgpt.com'?'div data-message-author-role="user"':site==='claude.ai'?'div data-testid="user-message"':'user-query'
+  const chat=site==='chatgpt.com'?'div data-user-message-bubble="true"':site==='claude.ai'?'div data-testid="user-message"':'user-query'
   const html=`<!doctype html><style>
   body{color-scheme:${theme};margin:0;background:light-dark(#f6f5fb,#16151c);color:light-dark(#211d2e,#f9f8ff);font:18px system-ui}
   aside{margin:120px 0 0 7%;width:46%}h1{font-size:60px;letter-spacing:-3px;line-height:1.03;margin:24px 0 44px}
@@ -35,12 +35,35 @@ async function check(dir,inspect){
   if(!inspect){
    await p.mouse.click(width-40,height-42)
    await p.waitForTimeout(500)
-   await p.mouse.click(width-180,height-119)
-   assert.match(await read(),/earlier instructions/)
+   await p.keyboard.press('Shift+Tab')
+   await p.keyboard.press('Shift+Tab')
+   await p.keyboard.press('Space')
+   assert.match(await read(),/^PromptDoctor review:/)
    console.log(site,'closed panel edit passed')
    continue
   }
   await orb.click()
+  await p.getByText('Prepare chat review').click()
+  const request=await read()
+  assert.match(request,/^PromptDoctor review:/)
+  assert.match(request,/Summarize this/)
+  await e.fill('')
+  await p.evaluate(request=>{
+   const u=document.querySelector('[data-user-message-bubble=true],[data-testid=user-message],user-query')
+   u.textContent=request
+   const a=document.createElement('div')
+   a.dataset.dilResponse=''
+   a.textContent=JSON.stringify({intent:'Brief the team',question:'When?',prompt:'Summarize the release for the team.'})
+   u.after(a)
+  },request)
+  await orb.click()
+  await p.getByPlaceholder('Add your answer').fill('Friday')
+  await p.getByText('Apply AI rewrite').click()
+  assert.match(await read(),/team\.\s*When\? Friday/)
+  await e.fill('Summarize this')
+  await p.evaluate(()=>document.querySelector('[data-user-message-bubble=true],[data-testid=user-message],user-query').textContent='For our team')
+  await orb.click()
+  await p.getByText('Quick edits without AI').click()
   await p.getByText('3 bullets',{exact:true}).click()
   await p.waitForTimeout(500)
   if(process.env.CAPTURE)await p.screenshot({path:path.join(__dirname,'docs',site+'.png')})

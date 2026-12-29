@@ -1,3 +1,12 @@
+# AI review in a real chat
+
+A manual test in one temporary ChatGPT conversation used synthetic library newsletter drafts. The extension's review text was pasted directly to test the model independently of the installation. This was a qualitative check, with repeated attempts in the same conversation.
+
+- “Go with the second one and make it inviting” resolved to the book swap. The rewrite retained the corrected Tuesday date, parents, no emojis and 45-word maximum.
+- Switching to a staff interview produced a useful question about the missing name. The rewrite also carried over the schedule. Two changes to the instructions failed to remove it. The initial brief had left the event's scope ambiguous.
+- Explicitly limiting the schedule to the book swap led to a rewrite telling the writer to omit that schedule.
+
+Review the preview before applying. The live test did not establish performance across models or sites. Browser fixtures separately check composing the review, parsing a synthetic response, adding a clarification and applying the result. The following experiment measures the optional rule-based editor only.
 # Does recent chat context save a question?
 
 ## Experiment
