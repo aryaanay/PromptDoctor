@@ -1,3 +1,8 @@
+# Installed extension test on December 29, 2026
+
+In a temporary ChatGPT conversation in Chrome, the installed extension prepared a review of “Use the second one. Make it inviting.” The test operator sent the request, reopened the orb, verified the parsed preview and applied it. The draft remained unsent until the operator clicked Send. See the [exact rewrite](README.md#see-what-changed).
+
+The response met the 25-word limit and omitted emojis, but said “Tuesdays instead of Fridays”, implying recurrence. Chrome on-device AI then handled “Make the last announcement shorter. Keep the new day.” It identified the coding workshop and inserted a prompt without sending it. It repeated “Tuesdays” and tightened the limit to under 25 words. Both paths worked mechanically. Neither guarantees factual fidelity.
 # AI review in a real chat
 
 A manual test in one temporary ChatGPT conversation used synthetic library newsletter drafts. The extension's review text was pasted directly to test the model independently of the installation. This was a qualitative check, with repeated attempts in the same conversation.

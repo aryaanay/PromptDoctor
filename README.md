@@ -1,29 +1,59 @@
+![PromptDoctor. Give your next prompt the context it needs.](docs/cover.svg)
+
+<p align="center"><strong><a href="https://github.com/aryaanay/PromptDoctor/releases/latest/download/PromptDoctor.zip">Download for Chrome</a></strong> · <a href="#install">Install</a> · <a href="RESEARCH.md">Test results</a> · <a href="https://github.com/aryaanay/PromptDoctor/issues">Report a bug</a></p>
+
 # PromptDoctor
 
-**Ask for a better prompt before you ask for an answer.**
+Type the short version. PromptDoctor helps turn it into a clear request inside **ChatGPT, Claude or Gemini**. Review the wording, answer a missing question if one comes up, then put the prompt back in the chat box.
 
-[Download the extension](https://github.com/aryaanay/PromptDoctor/releases/latest/download/PromptDoctor.zip) · [Tests and failures](RESEARCH.md)
+**Free extension. No API key. You press Send.**
 
-You type “Go with the second one and make it inviting.” In a temporary ChatGPT conversation, the review identified a library book swap, kept the updated date, and remembered the audience, emoji restriction and 45-word limit.
+## See what changed
 
-## Install in Chrome
+In a live ChatGPT test, the conversation covered two library workshops. The second had changed dates. The audience and word limit were several messages back.
 
-Extract PromptDoctor.zip into a permanent folder. Open `chrome://extensions`, enable Developer mode, click **Load unpacked** and select the folder with manifest.json. Refresh the chat page. For an existing unpacked installation, replace its files and reload the extension.
+**What we typed**
 
-## Review a draft
+> Use the second one. Make it inviting.
 
-Click the pink orb in ChatGPT, Claude or Gemini. Add any missing project details. Choose an option.
+**What PromptDoctor put in the composer after chat review**
 
-- **Review on device** uses Chrome’s built-in AI if already available. It receives the draft, project field and up to eight rendered turns, up to 1,000 trailing characters each. It can work without sending a review message. Availability and quality vary.
-- **Prepare chat review** puts an editing request in the current composer. Review it and press Send. This consumes a regular chat message and shares the draft and project field with that chat provider. After the reply finishes, reopen the orb with the composer empty. Check the editable prompt, answer any question and choose **Apply AI rewrite**. You decide when to send the result. If the reply format isn't recognized, copy the prompt from the response.
-- **Quick edits without AI** uses English rules and up to two recent user messages. Select a unique phrase before opening the orb for simple rephrasings.
+> Write an inviting announcement for parents about our library's coding workshop, which has moved from Friday to Tuesday. Use 25 words or fewer and no emojis.
 
-The extension has no API key, external backend, telemetry or automatic sends. Use a free chat plan within its limits. Sites can see composer edits and may store drafts. Avoid secrets. Check for details carried over from earlier topics. Reopen the orb to undo before editing the inserted draft.
+The rewrite recovered the topic, schedule, audience and writing constraints. The next answer still got a detail wrong. [Read the full test](RESEARCH.md).
 
-## Quick edits preview
+## Install
 
-![Rule-based quick edits in a simulated editor](docs/claude.ai.png)
+1. [Download PromptDoctor.zip](https://github.com/aryaanay/PromptDoctor/releases/latest/download/PromptDoctor.zip) and extract it somewhere permanent.
+2. Open `chrome://extensions` and enable **Developer mode**.
+3. Click **Load unpacked** and select the folder containing `manifest.json`.
+4. Refresh your chat, type a draft and click the pink orb in the lower right.
 
-## Development
+To update, replace the extracted files, reload the extension in Chrome and refresh the chat.
 
-Load the extension directory directly. Run `node bench.cjs` for the rule comparison and see [browser test requirements](RESEARCH.md). The chat-assisted workflow relies on the provider's response format. Hidden files and project settings are not read by the extension.
+## Pick your review
+
+| Mode | Best for | How it works |
+| --- | --- | --- |
+| **Review on device** | Keeping a review off the chat thread | Chrome AI reads recent messages and returns an editable preview. Appears on supported setups with the model ready. |
+| **Prepare chat review** | Following a long conversation | Send one review request in the current chat. When the reply finishes, reopen the orb with the composer empty. Uses one extra message from your plan. |
+| **Quick edits without AI** | A fast change of tone, length or format | Local English rules suggest edits. Select a unique phrase before opening the orb to rephrase just that passage. |
+
+Add project details the chat cannot see in the optional field. Check the preview and click **Apply AI rewrite**. Reopen the orb before changing the draft to undo. If the chat returns an unexpected format, copy the suggested prompt from its reply.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/claude.ai.png">
+  <img src="docs/chatgpt.com.png" alt="Quick edits in a simulated chat. PromptDoctor recognizes an audience already supplied and offers three summary lengths.">
+</picture>
+
+*Quick edits in a simulated chat. [Narrow layout](docs/gemini.google.com.png)*
+
+## Privacy and limits
+
+The extension runs on chatgpt.com, claude.ai and gemini.google.com. It has no analytics, external backend or automatic sending. Chrome AI receives up to eight rendered messages, capped at 1,000 trailing characters each, plus your draft and project field. Quick edits can use two recent user messages. Chat review shares the draft and project field with the current provider when sent. Sites can see and save composer edits. Keep secrets out.
+
+Both AI paths were tested in a live ChatGPT conversation. Claude and Gemini have simulated browser coverage only. Models can carry over outdated details. Check dates, numbers and exclusions before sending.
+
+## For developers
+
+Load [extension/](extension/) directly. No build step is required. Run `node bench.cjs` for the rule comparison and see [browser test requirements](RESEARCH.md) for the Playwright suite. Please use fictional prompts in bug reports.

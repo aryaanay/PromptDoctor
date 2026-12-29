@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 300">
+<defs>
+<radialGradient id="a" cx=".27" cy=".17" r=".86"><stop stop-color="white"/><stop offset=".16" stop-color="#ffabea"/><stop offset=".43" stop-color="#fa69d3"/><stop offset=".78" stop-color="#7840ff"/><stop offset="1" stop-color="#f990dc"/></radialGradient>
+<radialGradient id="b"><stop stop-color="#964eff" stop-opacity=".46"/><stop offset="1" stop-color="#864aff" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1080" height="300" rx="30" fill="#14121c"/>
+<circle cx="878" cy="153" r="245" fill="url(#b)"/>
+<circle cx="878" cy="150" r="91" fill="url(#a)"/>
+<g font-family="Segoe UI,Arial,sans-serif" x="60">
+<text x="60" y="86" font-size="18" letter-spacing="4" fill="#d1afff">CHROME EXTENSION</text>
+<text x="56" y="173" font-size="84" font-weight="700" letter-spacing="-4" fill="white">PromptDoctor</text>
+<text x="61" y="230" font-size="29" fill="#e1ddea">Give your next prompt the context it needs.</text></g></svg>
