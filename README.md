@@ -8,7 +8,17 @@ Type the short version. PromptDoctor helps turn it into a clear request inside *
 
 **Free extension. No API key. You press Send.**
 
-## See what changed
+## Keep your requirements intact
+
+Version 0.3 starts with your original draft. The AI explains its interpretation and proposes earlier sentences. Only sentences that match your earlier wording appear as selectable quotes. Pick the ones that still apply. A quote can be accurate but out of date. Expand **AI suggestion** to inspect the full rewrite and explicitly choose it if you prefer. That optional text is model-generated and may change details.
+
+## Windows companion
+
+[Download for Windows](https://github.com/aryaanay/PromptDoctor/releases/latest/download/PromptDoctor-Windows.zip), extract the whole folder and open **PromptDoctor.cmd**. It runs in a separate Chrome app window. Paste earlier instructions and a draft, then copy your reviewed prompt into any app. It does not monitor other windows. If Chrome AI is unavailable, copy the review request to your chat and paste the response back. This shares both fields with the chat provider and uses your normal message allowance.
+
+![Desktop test rejecting an unverified recurrence while preserving the word limit](docs/desktop.png)
+
+## Example from the 0.2 chat review
 
 In a live ChatGPT test, the conversation covered two library workshops. The second had changed dates. The audience and word limit were several messages back.
 
@@ -50,9 +60,9 @@ Add project details the chat cannot see in the optional field. Check the preview
 
 ## Privacy and limits
 
-The extension runs on chatgpt.com, claude.ai and gemini.google.com. It has no analytics, external backend or automatic sending. Chrome AI receives up to eight rendered messages, capped at 1,000 trailing characters each, plus your draft and project field. Quick edits can use two recent user messages. Chat review shares the draft and project field with the current provider when sent. Sites can see and save composer edits. Keep secrets out.
+The extension runs on chatgpt.com, claude.ai and gemini.google.com. It has no analytics, external backend or automatic sending. Chrome AI receives user instructions from the last eight rendered turns, capped at 1,500 trailing characters per user message, plus your draft and project field. Quick edits can use two recent user messages. Chat review shares the draft and project field with the current provider when sent. Sites can see and save composer edits. Keep secrets out.
 
-Both AI paths were tested in a live ChatGPT conversation. Claude and Gemini have simulated browser coverage only. Models can carry over outdated details. Check dates, numbers and exclusions before sending.
+Both AI paths ran in ChatGPT on 0.2. The 0.3 review request was tested directly in Claude and Gemini. Browser insertion on those two sites has fixture coverage only. Models can carry over outdated details. Check dates, numbers and exclusions before sending.
 
 ## For developers
 

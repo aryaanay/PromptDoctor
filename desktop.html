@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; style-src 'self' 'unsafe-inline'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PromptDoctor</title><link rel="icon" href="extension/orb.png"><link rel="stylesheet" href="extension/motion.css">
+<style>
+:root{color-scheme:light dark;--line:light-dark(#dedbe8,#46424f);--paper:light-dark(white,#211f28)}
+body{margin:0;padding:5vw;color:light-dark(#231e30,#faf8ff);background:light-dark(#f7f6fb,#141319);font:15px/1.5 system-ui}
+main{max-width:940px;margin:auto}header{display:flex;gap:16px;align-items:center;margin-bottom:32px}
+#orb{width:49px;height:49px}h1{letter-spacing:-1.2px;font-size:28px;margin:0}
+section{display:grid;grid-template-columns:1fr 1fr;gap:20px}section>div{min-width:0;padding:22px;background:var(--paper);border-radius:23px;border:1px solid var(--line)}
+textarea,input,button,article{font:inherit;color:inherit;background:transparent;padding:10px 13px;border-radius:12px;border:1px solid var(--line);box-sizing:border-box}
+article,textarea,input{width:100%;margin:8px 0 14px;resize:vertical;overflow-wrap:anywhere}
+button,summary{cursor:pointer}summary,small{opacity:.8}button{margin:6px 4px 0 0;font-weight:550;font-size:14px}button:hover{border-color:#ab7df3}
+.apply{background:#7141db;color:white;border-color:transparent}label{font-weight:550}p{margin:8px 0 14px}#status{display:block;margin-top:16px}
+@media(max-width:700px){section{grid-template-columns:1fr}}
+</style>
+<main><header><div id="orb"></div><h1>PromptDoctor</h1></header>
+<section><div><label for="historyText">Earlier instructions</label><textarea id="historyText" rows="5" placeholder="Paste relevant messages you wrote"></textarea>
+<label for="draft">Your draft</label><textarea id="draft" rows="5" placeholder="What do you want to ask?"></textarea>
+<button id="review" class="apply" disabled>Review on device</button><button id="copy">Copy draft</button>
+<details><summary>Review with another chat</summary><p>The copied request includes both fields. Paste it into your chosen chat and send it there.</p><button id="request">Copy request</button><textarea id="response" rows="3" placeholder="Paste the JSON response"></textarea><button id="load">Preview response</button></details>
+</div><div id="result"><b>Review</b><p>Check the AI suggestion and choose which earlier instructions to keep.</p></div></section>
+<small role="status" id="status">Checking Chrome AI…</small></main><script src="extension/ground.js"></script><script src="desktop.js"></script></html>

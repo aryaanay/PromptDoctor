@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "PromptDoctor",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Catch missing details and rewrite drafts inside ChatGPT, Claude and Gemini. You press Send.",
   "icons": {
     "128": "orb.png"
@@ -14,7 +14,7 @@
         "https://gemini.google.com/*"
       ],
       "js": [
-        "engine.js",
+        "engine.js", "ground.js",
         "editor.js"
       ]
     }

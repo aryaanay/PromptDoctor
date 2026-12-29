@@ -1,3 +1,10 @@
+# Version 0.3 checks
+
+One synthetic desktop review request per service ran in Claude incognito and Gemini temporary chat. Each received the earlier instructions and draft together. Both chose the coding workshop over pottery, kept Tuesday only, addressed parents, preserved the inclusive 25-word maximum and excluded emojis. Gemini included pottery among its evidence quotes. The default preview excludes all quotes until selected.
+
+The browser tests reproduce Claude’s smart quotes and duplicate accessible summary and Gemini’s user prefix. These were fixture checks after the live model calls. The installed extension was not verified end to end on these sites. The desktop preview rejected an invented recurring day and preserved the draft. Its Windows launcher opened successfully. Local model availability on the desktop was not verified.
+
+## Earlier 0.2 findings
 # Installed extension test on December 29, 2026
 
 In a temporary ChatGPT conversation in Chrome, the installed extension prepared a review of “Use the second one. Make it inviting.” The test operator sent the request, reopened the orb, verified the parsed preview and applied it. The draft remained unsent until the operator clicked Send. See the [exact rewrite](README.md#see-what-changed).

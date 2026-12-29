@@ -1,0 +1,5 @@
+#orb{isolation:isolate;animation:drift 5.8s ease-in-out infinite;background:radial-gradient(circle at 20% 28%,#ffb4ef,#ec5fc9 32%,#8244ff 70%,#ff9abb);position:relative}
+#orb:before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(ellipse at 28% 21%,white,transparent 15%),radial-gradient(ellipse at 68% 27%,#ff89cd,transparent 48%),radial-gradient(ellipse at 33% 80%,#713fff,transparent 46%);animation:swirl 8s linear infinite;pointer-events:none}
+@keyframes swirl{to{transform:rotate(360deg)}}
+@keyframes drift{0%,100%{border-radius:46% 54% 49% 51% / 54% 47% 53% 46%}48%{border-radius:56% 44% 55% 45% / 46% 56% 44% 54%;filter:brightness(1.13) saturate(1.15);box-shadow:0 0 24px #de63eb80}}
+@media(prefers-reduced-motion:reduce){#orb,#orb:before{animation:none}}
