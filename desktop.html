@@ -1,12 +1,12 @@
 <!doctype html><html lang="en"><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; style-src 'self' 'unsafe-inline'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PromptDoctor</title><link rel="icon" href="extension/orb.png"><link rel="stylesheet" href="extension/motion.css">
+<title>PromptDoctor</title><link rel="icon" href="mark.png"><link rel="stylesheet" href="extension/motion.css">
 <style>
 :root{color-scheme:light dark;--line:light-dark(#dedbe8,#46424f);--paper:light-dark(white,#211f28)}
 body{margin:0;padding:5vw;color:light-dark(#231e30,#faf8ff);background:light-dark(#f7f6fb,#141319);font:15px/1.5 system-ui}
 main{max-width:940px;margin:auto}header{display:flex;gap:16px;align-items:center;margin-bottom:32px}
-#orb{width:49px;height:49px}h1{letter-spacing:-1.2px;font-size:28px;margin:0}
+#orb{width:49px;height:49px;background:transparent url(mark.png) center/contain no-repeat}#orb:before{background:linear-gradient(115deg,transparent 35%,#ffffff45 48%,transparent 60%);mask:url(mark.png) center/contain no-repeat;animation:shine 5s ease-in-out infinite alternate;background-size:250% 100%}@keyframes shine{to{background-position:100% 0}}@media(prefers-reduced-motion:reduce){#orb:before{animation:none}}h1{letter-spacing:-1.2px;font-size:28px;margin:0}
 section{display:grid;grid-template-columns:1fr 1fr;gap:20px}section>div{min-width:0;padding:22px;background:var(--paper);border-radius:23px;border:1px solid var(--line)}
 textarea,input,button,article{font:inherit;color:inherit;background:transparent;padding:10px 13px;border-radius:12px;border:1px solid var(--line);box-sizing:border-box}
 article,textarea,input{width:100%;margin:8px 0 14px;resize:vertical;overflow-wrap:anywhere}

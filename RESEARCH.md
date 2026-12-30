@@ -1,3 +1,7 @@
+## 0.4 browser changes
+
+The current browser suite checks the local fallback in three simulated editors. It exercises keyboard and mouse edits, undo, selected text, stale drafts, navigation and ambiguous composers. The older live results below describe previous builds. The new Chrome AI path still needs a live test.
+
 # Version 0.3 checks
 
 One synthetic desktop review request per service ran in Claude incognito and Gemini temporary chat. Each received the earlier instructions and draft together. Both chose the coding workshop over pottery, kept Tuesday only, addressed parents, preserved the inclusive 25-word maximum and excluded emojis. Gemini included pottery among its evidence quotes. The default preview excludes all quotes until selected.

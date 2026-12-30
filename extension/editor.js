@@ -19,12 +19,16 @@ header button{margin:0 0 0 auto}h2{margin:5px 0}input:focus{outline:2px solid #a
 summary{cursor:pointer;margin-top:10px;font-size:13px}article{font-size:14px;line-height:1.5}
 #orb[data-issue]:after{content:'';display:block;position:absolute;top:0;right:0;width:10px;height:10px;border-radius:50%;background:#864ffa;border:2px solid var(--bg)}
 #orb{position:relative}[hidden]{display:none!important}button:disabled{opacity:.6;cursor:default}
-#orb{isolation:isolate;animation:drift 5.8s ease-in-out infinite;background:radial-gradient(circle at 20% 28%,#ffb4ef,#ec5fc9 32%,#8244ff 70%,#ff9abb);position:relative}
-#orb:before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(ellipse at 28% 21%,white,transparent 15%),radial-gradient(ellipse at 68% 27%,#ff89cd,transparent 48%),radial-gradient(ellipse at 33% 80%,#713fff,transparent 46%);animation:swirl 8s linear infinite;pointer-events:none}
-@keyframes swirl{to{transform:rotate(360deg)}}
-@keyframes drift{0%,100%{border-radius:46% 54% 49% 51% / 54% 47% 53% 46%}48%{border-radius:56% 44% 55% 45% / 46% 56% 44% 54%;filter:brightness(1.13) saturate(1.15);box-shadow:0 0 24px #de63eb80}}
-@media(prefers-reduced-motion:reduce){#orb,#orb:before{animation:none}}
-</style><section hidden></section><button id="orb" aria-label="PromptDoctor" title="Review prompt"></button>`
+#orb{background:transparent;box-shadow:none;animation:none;position:relative;transform:none}
+#orb:before{content:"";position:absolute;inset:1px;background:radial-gradient(ellipse 19% 12% at 30% 19%,white,transparent),radial-gradient(ellipse 52% 39% at 70% 32%,#ff82ca,transparent),radial-gradient(ellipse 60% 39% at 30% 70%,#6022e8,transparent),linear-gradient(135deg,#ffaced,#df52cc 43%,#7935fa 70%,#ffb8dc);background-size:116% 118%,142% 143%,148% 135%,100% 100%;box-shadow:inset 2px 3px 5px #fff9,inset -3px -5px 6px #41149866,0 4px 17px #b54dea66;animation:flow 7s ease-in-out infinite,light 4.7s ease-in-out infinite alternate}
+@keyframes flow{
+0%,100%{border-radius:55% 45% 44% 56%/58% 51% 49% 42%;transform:translateY(1px)}
+23%{border-radius:39% 61% 60% 40%/49% 42% 58% 51%;transform:translate(1px,-2px) scale(.98,1.04)}
+47%{border-radius:64% 36% 52% 48%/39% 63% 37% 61%;transform:scale(1.05,.96)}
+74%{border-radius:48% 52% 34% 66%/62% 38% 62% 38%;transform:translate(-1px,-1px) scale(.96,1.02)}}
+@keyframes light{0%{background-position:0 0,90% 80%,10% 15%,center}55%{background-position:60% 70%,15% 40%,90% 5%,center}100%{background-position:100% 10%,45% 0,30% 95%,center}}
+@media(prefers-reduced-motion:reduce){#orb:before{animation:none;border-radius:50%}}
+main{overflow-x:hidden;overflow-wrap:anywhere}main label{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}main input[type=checkbox]{width:16px;height:16px;flex:none;margin:2px 0;accent-color:#854be8}section{width:min(326px,92vw);backdrop-filter:blur(24px);background:color-mix(in srgb,var(--bg) 91%,transparent)}</style><section hidden></section><button id="orb" aria-label="PromptDoctor" title="Review prompt"></button>`
 const panel=root.querySelector('section'),orb=root.querySelector('button')
 let e,undo,sel,body,lastDraft,revision=0,active,lastUrl,reviewDraft,reviewUrl
 function hide(){panel.hidden=true;revision++;active?.abort();panel.replaceChildren()}
@@ -43,61 +47,68 @@ function conversation(){
   (n.querySelector('pre code')?.innerText||[...n.querySelectorAll('p')].find(p=>p.innerText.trim().startsWith('{'))?.innerText||n.innerText):
   n.innerText).trim().replace(/^You said\s+(?=PromptDoctor review:)/,'')}))
 }
-function received(turns){
- const request=turns.at(-2),response=turns.at(-1)
- if(request?.role!=='user'||response?.role!=='assistant'||!request.text.startsWith('PromptDoctor review:'))return
- return parseReview(response.text)
-}
-function showAI(raw,apply,id){
- const turns=conversation()
- const result=received(turns)
- const history=turns.filter(t=>t.role==='user'&&!t.text.startsWith('PromptDoctor review:')).map(t=>t.text.slice(-1500))
- function show(result,input){
-  if(id===revision&&input)present(body,{...input,history},result,apply,'Apply AI rewrite')
-  else if(!input)add('p','Could not recover the original draft. Check the chat response.')
+async function suggestions(raw,apply,id){
+ if(!raw.trim())return add('small','Start typing in the chat.')
+ const history=conversation().filter(t=>t.role==='user'&&!t.text.startsWith('PromptDoctor review:')).map(t=>t.text.slice(-1500))
+ const input={draft:raw,project:'',history}
+ const choices=[]
+ const row=(text,value)=>{
+  const label=add('label','')
+  const box=document.createElement('input')
+  box.type='checkbox'
+  label.append(box,text)
+  choices.push([box,value])
  }
- if(!raw.trim()){
-  if(result)show(result,decodeInput(turns.at(-2).text))
-  else add('p','Type a draft to get started.')
-  return
+ if(sel&&raw.split(sel).length===2){
+  for(const v of variants(sel))add('button',v,()=>apply(raw.replace(sel,()=>v)))
  }
- add('h2','AI review')
- const project=add('input','')
- project.placeholder='Project details (optional)'
- const payload=()=>({project:project.value,draft:raw,history})
- const status=add('small','Checking on-device AI…')
- const model=globalThis.LanguageModel
- const local=add('button','Review on device',async()=>{
-  active=new AbortController()
-  const signal=active.signal
-  local.disabled=true
-  status.textContent='Reading the draft and recent conversation…'
-  let session
-  const timeout=setTimeout(()=>{if(active?.signal===signal)active.abort()},45000)
-  try{
-   session=await model.create({signal,initialPrompts:[{role:'system',content:directions}]})
-   const input=payload(); const answer=await session.prompt(JSON.stringify(input),{signal})
-   const parsed=parseReview(answer)
-   if(!parsed||signal.aborted)throw Error()
-   show(parsed,input)
-  }catch{status.textContent='Local review failed. Try the chat option.'}
-  finally{session?.destroy();clearTimeout(timeout);local.disabled=false}
- })
- local.className='apply'
- local.hidden=true
- Promise.resolve(model?.availability?.()).then(state=>{
-  local.hidden=state!=='available'
-  status.textContent=local.hidden?'On-device AI unavailable.':'Chrome AI · up to eight recent messages'
- }).catch(()=>status.textContent='On-device AI unavailable.')
- add('p','Use this chat’s AI')
- add('small','Send one review request here, then reopen the orb for the rewrite. Uses your chat quota.')
- const stage=add('button','Prepare chat review',()=>apply(requestText(payload())))
- stage.className='apply'
- add('button','Quick edits without AI',()=>review(undefined,{},true,true))
+ const status=add('small','Checking context…')
+ function proposed(){
+  const quotes=choices.filter(([box])=>box.checked).map(([,q])=>q)
+  const details=[...body.querySelectorAll('input[type=text]')].filter(x=>x.value.trim()).map(x=>x.placeholder+' '+x.value.trim())
+  return compose(input,quotes,details.join('\n'))
+ }
+ const button=add('button','Rewrite',()=>apply(proposed()))
+ button.disabled=true
+ body.oninput=body.onchange=()=>{button.disabled=proposed()===raw}
+ button.className='apply'
+ panel.append(button)
+ const ask=q=>{
+  add('p',q)
+  const field=add('input','')
+  field.type='text'
+  field.placeholder=q
+ }
+ const controller=active=new AbortController()
+ const signal=controller.signal
+ const timer=setTimeout(()=>controller.abort(),45000)
+ let session
+ try{
+  if(await globalThis.LanguageModel?.availability()!=='available'||signal.aborted)throw Error()
+  session=await LanguageModel.create({signal,initialPrompts:[{role:'system',content:directions}]})
+  const r=parseReview(await session.prompt(JSON.stringify(input),{signal}))
+  if(id!==revision)return
+  if(!r)throw Error()
+  status.textContent=r.intent
+  for(const quote of ground(input,r).verified)row(quote,quote)
+  if(r.question.trim())ask(r.question)
+  if(r.prompt.trim()!==raw.trim()){
+   const label=add('label','')
+   const box=document.createElement('input')
+   box.type='checkbox'
+   box.onchange=()=>{input.draft=box.checked?r.prompt:raw}
+   label.append(box,'Suggested wording · '+r.prompt)
+  }
+ }catch{
+  if(id!==revision)return
+  const d=diagnose(raw,history.join(' '))
+  status.textContent='Local checks · AI unavailable'
+  for(const [q] of d.missing)ask(q)
+  if(d.missing.length)row(d.guide,d.guide)
+ }finally{clearTimeout(timer);session?.destroy()}
 }
 
-function review(override,answers={},useContext=true,quick=false){
- if(override&&(location.href!==reviewUrl||read()!==reviewDraft))return hide()
+function review(){
  active?.abort()
  const id=++revision
  body=document.createElement('main')
@@ -122,49 +133,7 @@ function review(override,answers={},useContext=true,quick=false){
   hide()
  }
  if(undo?.e===e&&undo.url===url&&undo.after===raw)header.append(add('button','Undo',()=>apply(undo.before)))
- if(!quick&&!override&&!sel)return showAI(raw,apply,id)
- if(!raw.trim())return add('p','Type a draft to get started.')
- if(sel&&raw.includes(sel)&&raw.split(sel).length===2){
-  add('h2','Rephrase selection')
-  for(const v of variants(sel))add('button',v,()=>apply(raw.replace(sel,()=>v)))
- }
- const history=useContext?[...document.querySelectorAll('[data-user-message-bubble=true],[data-message-author-role=user], [data-testid=user-message], user-query')].filter(n=>n.offsetWidth&&!n.contains(e)).slice(-2).map(n=>n.innerText.slice(-1200)).join(' '):''
- const d=diagnose(raw,history,override)
- const type=add('select','')
- type.setAttribute('aria-label','Task')
- for(const [name] of recipes)type.add(new Option(name,name,false,name===d.name))
- type.onchange=()=>review(type.value,answers,useContext,true)
- add('h2','').append(type)
- if(d.context||!useContext){
-  const toggle=add('button',useContext?'Using recent chat':'Use recent chat',()=>review(d.name,answers,!useContext,true))
-  toggle.setAttribute('aria-pressed',String(useContext))
-  if(d.found.length)add('small',d.found.join(', ')+' found')
- }else add('small','Draft only')
- if(!d.missing.length)add('p','No missing details detected.')
- for(const [q,k,opts] of d.missing){
-  add('p',q)
-  const input=document.createElement('input')
-  input.placeholder=k
-  input.value=answers[k]||''
-  input.setAttribute('aria-label',q)
-  input.oninput=()=>{answers[k]=input.value;refresh()}
-  for(const opt of opts)add('button',opt,()=>{input.value=opt;input.oninput()})
-  body.append(input)
- }
- const details=add('details','')
- details.append(add('summary','Project context'))
- const project=add('input','')
- project.placeholder='Add constraints or background'
- project.value=answers.Project||''
- project.oninput=()=>{answers.Project=project.value;refresh()}
- details.append(project)
- details.open=!!answers.Project
- const preview=add('article','')
- function refresh(){preview.textContent=rewrite(raw,d,answers)}
- refresh()
- const applyButton=add('button','Apply rewrite',()=>apply(preview.textContent))
- applyButton.className='apply'
- panel.append(applyButton)
+ suggestions(raw,apply,id)
 }
 orb.onpointerdown=()=>{
  if(e)sel=(e.tagName==='TEXTAREA'?read().slice(e.selectionStart,e.selectionEnd):e.contains(getSelection().anchorNode)?getSelection().toString():'').trim()

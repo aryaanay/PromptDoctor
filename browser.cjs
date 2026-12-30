@@ -36,46 +36,18 @@ async function check(dir,inspect){
    await p.mouse.click(width-40,height-42)
    await p.waitForTimeout(500)
    await p.keyboard.press('Shift+Tab')
-   await p.keyboard.press('Shift+Tab')
    await p.keyboard.press('Space')
-   assert.match(await read(),/^PromptDoctor review:/)
-   console.log(site,'closed panel edit passed')
+   await p.keyboard.press('Tab')
+   await p.keyboard.press('Space')
+   assert.match(await read(),/main finding/)
    continue
   }
   await orb.click()
-  await p.getByText('Prepare chat review').click()
-  const request=await read()
-  assert.match(request,/^PromptDoctor review:/)
-  assert.match(request,/Summarize this/)
-  await e.fill('')
-  await p.evaluate(request=>{
-   const u=document.querySelector('[data-user-message-bubble=true],[data-testid=user-message],user-query')
-   u.textContent=(u.matches('user-query')?'You said ':'')+request
-   const a=document.createElement('div')
-   a.dataset.dilResponse=''
-   a.textContent=JSON.stringify({intent:'Brief the team',question:'When?',prompt:'Summarize the release for the team.'})
-   if(u.matches('[data-testid=user-message]')){
-    a.removeAttribute('data-dil-response')
-    a.dataset.testid='assistant-message'
-    const paragraph=document.createElement('p')
-    paragraph.textContent=a.textContent.replaceAll('"','”')
-    a.textContent='Claude responded: {"intent":"Brief…'
-    a.append(paragraph)
-   }
-   u.after(a)
-  },request)
-  await orb.click()
-  await p.getByPlaceholder('Add your answer').fill('Friday')
-  await p.getByText('Apply AI rewrite').click()
-  assert.match(await read(),/Summarize this\s+Friday/)
-  await e.fill('Summarize this')
-  await p.evaluate(()=>document.querySelector('[data-user-message-bubble=true],[data-testid=user-message],user-query').textContent='For our team')
-  await orb.click()
-  await p.getByText('Quick edits without AI').click()
-  await p.getByText('3 bullets',{exact:true}).click()
+  assert.equal(await p.getByRole('button',{name:'Rewrite',exact:true}).isEnabled(),false)
+  await p.getByPlaceholder('How short?').fill('3 bullets')
   await p.waitForTimeout(500)
   if(process.env.CAPTURE)await p.screenshot({path:path.join(__dirname,'docs',site+'.png')})
-  await p.getByText('Apply rewrite').click()
+  await p.getByRole('button',{name:'Rewrite',exact:true}).click()
   assert.match(await read(),/3 bullets/)
   await orb.click()
   await p.getByText('Undo').click()
