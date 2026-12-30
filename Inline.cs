@@ -106,45 +106,149 @@ class Inline : Form {
  }
  public class Response{public string response{get;set;}}
  public class Review{public string[] questions{get;set;}}
+
+ static GraphicsPath rounded(RectangleF r,float radius){
+  var p=new GraphicsPath();
+  float d=radius*2;
+  p.AddArc(r.Left,r.Top,d,d,180,90);
+  p.AddArc(r.Right-d,r.Top,d,d,270,90);
+  p.AddArc(r.Right-d,r.Bottom-d,d,d,0,90);
+  p.AddArc(r.Left,r.Bottom-d,d,d,90,90);
+  p.CloseFigure();return p;
+ }
+ class ActionButton:Button {
+  public bool CloseIcon;
+  bool hover;
+  protected override void OnMouseEnter(EventArgs e){base.OnMouseEnter(e);hover=true;Invalidate();}
+  protected override void OnMouseLeave(EventArgs e){base.OnMouseLeave(e);hover=false;Invalidate();}
+  protected override void OnPaint(PaintEventArgs e){
+   var g=e.Graphics;g.SmoothingMode=SmoothingMode.AntiAlias;
+   float u=Height/(CloseIcon?28f:40f);
+   using(var shape=rounded(new RectangleF(1,1,Width-2,Height-2),u*10)){
+    Color fill=CloseIcon?(hover?Color.FromArgb(32,ForeColor):BackColor):
+      Enabled?(hover?Color.FromArgb(104,53,207):Color.FromArgb(119,65,224)):Color.FromArgb(32,ForeColor);
+    using(var b=new SolidBrush(fill))g.FillPath(b,shape);
+    if(Focused&&ShowFocusCues)using(var pen=new Pen(Color.MediumPurple,2*u))g.DrawPath(pen,shape);
+   }
+   if(CloseIcon){
+    using(var pen=new Pen(ForeColor,1.6f*u)){
+     pen.StartCap=pen.EndCap=LineCap.Round;
+     g.DrawLine(pen,9*u,9*u,19*u,19*u);g.DrawLine(pen,19*u,9*u,9*u,19*u);
+    }
+   }else TextRenderer.DrawText(g,Text,Font,ClientRectangle,Enabled?Color.White:ForeColor,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter);
+  }
+ }
+ class Card:Form {
+  public float unit;
+  public int px(int v){return (int)Math.Round(v*unit);}
+  Rectangle box(int x,int y,int w,int h){return new Rectangle(px(x),px(y),px(w),px(h));}
+  public Label hint;
+  public TextBox details,preview;
+  public ActionButton apply;
+  Color line,field,muted;
+  Icon logo;
+  Label caption(string text,int y){
+   return new Label{Text=text,Bounds=box(20,y,288,22),Font=new Font("Segoe UI",13*unit,FontStyle.Bold,GraphicsUnit.Pixel)};
+  }
+  TextBox input(int y,int height,string name){
+   var t=new TextBox{Multiline=true,BorderStyle=BorderStyle.None,Bounds=box(32,y+10,264,height-20),BackColor=field,ForeColor=ForeColor,AccessibleName=name};
+   t.Enter+=(a,b)=>Invalidate();t.Leave+=(a,b)=>Invalidate();
+   return t;
+  }
+  public Card(string raw){
+   using(var g=CreateGraphics())unit=g.DpiX/96f;
+   bool dark=true;
+   try{dark=(int)Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize","AppsUseLightTheme",0)==0;}catch{}
+#if TEST
+   if(test){unit=1.5f;dark=Environment.GetEnvironmentVariable("PD_LIGHT")!="1";}
+#endif
+   AutoScaleMode=AutoScaleMode.None;DoubleBuffered=true;
+   Text="PromptDoctor";ShowInTaskbar=false;TopMost=true;FormBorderStyle=FormBorderStyle.None;
+   StartPosition=FormStartPosition.Manual;ClientSize=new Size(px(328),px(370));
+   BackColor=dark?Color.FromArgb(32,31,39):Color.White;
+   ForeColor=dark?Color.FromArgb(250,248,255):Color.FromArgb(32,29,43);
+   line=dark?Color.FromArgb(72,69,83):Color.FromArgb(225,221,235);
+   muted=dark?Color.FromArgb(199,194,214):Color.FromArgb(91,85,110);
+   field=dark?Color.FromArgb(40,39,49):Color.FromArgb(248,247,252);
+   Font=new Font("Segoe UI",14*unit,FontStyle.Regular,GraphicsUnit.Pixel);
+   using(var path=rounded(ClientRectangle,px(22)))Region=new Region(path);
+   logo=new Icon(Path.Combine(root,"PromptDoctor.ico"),px(24),px(24));
+   Disposed+=(a,b)=>logo.Dispose();
+   var brand=new Label{Text="PromptDoctor",Bounds=box(49,17,200,26),Font=new Font("Segoe UI",16*unit,FontStyle.Bold,GraphicsUnit.Pixel)};
+   var close=new ActionButton{Bounds=box(284,14,28,28),CloseIcon=true,AccessibleName="Close",Cursor=Cursors.Hand,TabIndex=3};
+   close.Click+=(a,b)=>Close();
+   hint=new Label{Text="Checking draft locally…",Bounds=box(20,54,288,42),ForeColor=muted,UseMnemonic=false,AutoEllipsis=true};
+   details=input(132,58,"Additional requirements");details.TabIndex=0;
+   preview=input(226,70,"Editable preview");preview.Text=raw;preview.TabIndex=1;
+   apply=new ActionButton{Text="Rewrite",Bounds=box(19,311,290,40),Enabled=false,Cursor=Cursors.Hand,TabIndex=2,Font=new Font("Segoe UI",14*unit,FontStyle.Bold,GraphicsUnit.Pixel)};
+   Controls.AddRange(new Control[]{hint,details,preview,apply,brand,close,caption("Add context",108),caption("Draft",202)});
+   MouseDown+=(a,e)=>{foreach(var t in new[]{details,preview}){var r=t.Bounds;r.Inflate(px(12),px(10));if(r.Contains(e.Location))t.Focus();}};
+  }
+  public void showHint(string text){
+   hint.Text=text;
+   int height=TextRenderer.MeasureText(text,hint.Font,new Size(hint.Width-px(5),0),TextFormatFlags.WordBreak|TextFormatFlags.NoPrefix).Height+px(4);
+   var area=Screen.FromControl(this).WorkingArea;
+   int delta=Math.Min(height-hint.Height,Math.Max(0,area.Height-Height));
+   if(delta==0)return;
+   SuspendLayout();
+   foreach(Control c in Controls)if(c.Top>hint.Top)c.Top+=delta;
+   hint.Height+=delta;
+   SetBounds(Left,Math.Max(area.Top,Top-delta),Width,Height+delta);
+   using(var path=rounded(ClientRectangle,px(22)))Region=new Region(path);
+   ResumeLayout();Invalidate();
+  }
+  protected override void OnPaint(PaintEventArgs e){
+   var g=e.Graphics;g.SmoothingMode=SmoothingMode.AntiAlias;
+   using(var path=rounded(new RectangleF(1,1,Width-2,Height-2),px(22)))
+   using(var pen=new Pen(line,unit))g.DrawPath(pen,path);
+   g.DrawIcon(logo,box(19,17,23,23));
+   foreach(var t in new[]{details,preview}){
+    var r=t.Bounds;r.Inflate(px(12),px(10));
+    using(var path=rounded(r,px(12)))
+    using(var brush=new SolidBrush(field))
+    using(var pen=new Pen(t.Focused?Color.FromArgb(165,119,255):line,t.Focused?2*unit:unit)){
+     g.FillPath(brush,path);g.DrawPath(pen,path);
+    }
+   }
+  }
+ }
  async void open(){
   if(panel!=null||editor==null||GetForegroundWindow()!=owner)return;
   var target=editor;var hwnd=owner;
   string raw;
   try{if(!allowed(hwnd)||!IsDescendant(target,hwnd)||!target.Equals(AE.FocusedElement))return;raw=pattern(target).Current.Value;}catch{return;}
-  var f=panel=new Form{Text="PromptDoctor",ShowInTaskbar=false,TopMost=true,FormBorderStyle=FormBorderStyle.FixedToolWindow,ClientSize=new Size(320,346),StartPosition=FormStartPosition.Manual,BackColor=Color.FromArgb(31,29,40),ForeColor=Color.White,Font=new Font("Segoe UI",10)};
+  var f=new Card(raw);panel=f;
   var area=Screen.FromHandle(hwnd).WorkingArea;
-  f.Location=new Point(Math.Max(area.Left,Left-277),Math.Max(area.Top,Top-f.Height));
-  var title=new Label{Text="Checking draft locally…",Location=new Point(14,12),Size=new Size(290,48)};
-  var details=new TextBox{Multiline=true,Location=new Point(14,84),Size=new Size(292,64),BackColor=Color.FromArgb(49,46,62),ForeColor=Color.White,AccessibleName="Additional requirements"};
-  var preview=new TextBox{Multiline=true,ScrollBars=ScrollBars.Vertical,Location=new Point(14,181),Size=new Size(292,88),BackColor=Color.FromArgb(49,46,62),ForeColor=Color.White,Text=raw,AccessibleName="Editable preview"};
-  var apply=new Button{Text="Rewrite",FlatStyle=FlatStyle.Flat,BackColor=Color.FromArgb(110,65,215),Location=new Point(14,288),Size=new Size(292,36),Enabled=false};
+  f.Location=new Point(Math.Max(area.Left,Math.Min(area.Right,Right)-f.Width),Math.Max(area.Top,Math.Min(area.Bottom-f.Height,Top-f.Height)));
+  var details=f.details;var preview=f.preview;var apply=f.apply;
   bool canUndo=last!=null&&IsDescendant(target,hwnd)&&DateTime.UtcNow<=restoreUntil&&Automation.Compare(last,target)&&clean(after)==clean(raw);
   if(canUndo){details.Enabled=false;preview.Text=before;apply.Text="Undo";apply.Enabled=true;}
   details.TextChanged+=(s,a)=>{apply.Enabled=details.Text.Trim().Length>0||preview.Text!=raw;apply.Text="Rewrite";};
   preview.TextChanged+=(s,a)=>{apply.Enabled=preview.Text.Length>0&&(preview.Text!=raw||details.Text.Trim().Length>0);apply.Text="Rewrite";};
   apply.Click+=(s,a)=>{
    try{
-    if(GetForegroundWindow()!=f.Handle&&GetForegroundWindow()!=hwnd){title.Text="Review window lost focus";return;}
+    if(GetForegroundWindow()!=f.Handle&&GetForegroundWindow()!=hwnd){f.showHint("Review window lost focus");return;}
     var replacement=preview.Text+(details.Text.Trim().Length>0?"\r\n"+details.Text.Trim():"");
     replace(target,hwnd,raw,replacement);
     before=raw;after=replacement;last=target;
     restoreUntil=DateTime.UtcNow.AddMinutes(2);f.Close();target.SetFocus();
-   }catch(Exception ex){title.Text=ex.Message;apply.Enabled=false;}
+   }catch(Exception ex){f.showHint(ex.Message);apply.Enabled=false;}
   };
-  apply.FlatAppearance.BorderSize=0; preview.BorderStyle=details.BorderStyle=BorderStyle.FixedSingle;
-  f.Controls.AddRange(new Control[]{title,details,preview,apply,new Label{Text="Draft",AutoSize=true,Location=new Point(14,157)},new Label{Text="Append to draft",AutoSize=true,Location=new Point(14,61)}});
   f.FormClosed+=(s,a)=>{panel=null;reset();};
   f.Deactivate+=(s,a)=>f.Close();
   f.KeyPreview=true;f.KeyDown+=(s,a)=>{if(a.KeyCode==Keys.Escape)f.Close();};
   Hide();frame.Stop();f.Show();f.Activate();if(canUndo){preview.Focus();apply.Text="Undo";apply.Enabled=true;}else details.Focus();
-  string hint="What should the answer include? Add any missing requirements below.";
+  string hint="What should the answer include?";
   try{
+#if TEST
+   if(test&&Environment.GetEnvironmentVariable("PD_LIGHT")=="1")hint="Who will read the summary? Which decisions should stand out, and how much detail should the team get about each one?";
+#endif
    if(!canUndo&&!test&&raw.Length>0&&raw.Length<3500){
     var qs=await Task.Run(()=>review(raw));
     if(qs.Length>0)hint=String.Join(" ",qs);
    }
-  }catch{hint="Local AI unavailable. Add the goal, constraints or output format.";}
-  if(panel==f)title.Text=canUndo?"Restore your last draft or edit it below.":hint;
+  }catch{hint="Local AI is offline. You can still edit your draft.";}
+  if(panel==f)f.showHint(canUndo?"Restore your last draft or edit it below.":hint);
  }
  Inline(){
   FormBorderStyle=FormBorderStyle.None;TopMost=true;ShowInTaskbar=false;DoubleBuffered=true;
@@ -178,10 +282,10 @@ class Inline : Form {
      app.panel.DrawToBitmap(bmp,new Rectangle(0,0,bmp.Width,bmp.Height));
      bmp.Save("panel-test.png",System.Drawing.Imaging.ImageFormat.Png);
     }
-    app.panel.Controls.OfType<Button>().Single().PerformClick();Application.DoEvents();
+    app.panel.Controls.OfType<ActionButton>().Single(b=>!b.CloseIcon).PerformClick();Application.DoEvents();
     if(!valid(e,h,"Tuesday only. Keep it brief."))throw new Exception("Rewrite failed "+(app.panel==null?"closed":app.panel.Controls[0].Text));
     e.SetFocus();Application.DoEvents();app.scan();app.OnClick(EventArgs.Empty);Application.DoEvents();
-    var btn=app.panel.Controls.OfType<Button>().Single();
+    var btn=app.panel.Controls.OfType<ActionButton>().Single(b=>!b.CloseIcon);
     if(btn.Text!="Undo")throw new Exception("Undo missing");
     btn.PerformClick();
     if(!valid(e,h,"Tuesday only"))throw new Exception("Undo failed");

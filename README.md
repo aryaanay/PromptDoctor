@@ -16,6 +16,10 @@ Without Chrome AI, local English checks suggest questions and optional instructi
 
 ## Windows inline preview
 
+<p><img src="docs/inline-dark.png" width="310" alt="Dark Windows panel with a draft and an extra context field"> <img src="docs/inline-light.png" width="310" alt="Light Windows panel with a longer question"></p>
+
+The panel follows your Windows app theme. These examples use test drafts at 150% display scale.
+
 [Download for Windows](https://github.com/aryaanay/PromptDoctor/releases/latest/download/PromptDoctor-Windows.zip), extract the folder and run **PromptDoctor.exe**. Look for the orb in the system tray. Focus a draft in ChatGPT or Codex for Windows. If the app exposes a compatible writable ProseMirror field, a second orb appears just above the editor.
 
 Click it to review the draft. Edit the text or add a requirement, then choose **Rewrite**. Reopen the orb in the same unchanged field within two minutes to undo. PromptDoctor never presses Send. Right-click the tray icon to exit.
