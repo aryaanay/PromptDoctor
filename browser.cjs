@@ -42,6 +42,10 @@ async function check(dir,inspect){
    assert.match(await read(),/main finding/)
    continue
   }
+  assert.equal(await orb.evaluate(n=>getComputedStyle(n,'::before').animationDuration),'4.8s, 3.35s')
+  await p.emulateMedia({reducedMotion:'reduce'})
+  assert.equal(await orb.evaluate(n=>getComputedStyle(n,'::before').animationName),'none')
+  await p.emulateMedia({reducedMotion:'no-preference'})
   await orb.click()
   assert.equal(await p.getByRole('button',{name:'Rewrite',exact:true}).isEnabled(),false)
   await p.getByPlaceholder('How short?').fill('3 bullets')

@@ -53,3 +53,16 @@ Run `node browser.cjs` with Playwright resolvable by Node and an extension-capab
 The test intercepts site requests and serves synthetic editors. It clicks the packaged UI with its closed shadow root on each fixture. A disposable copy opens that root for detailed assertions covering preset insertion, undo, selected text, stale drafts, URL changes, ambiguous composers and Enter-event counts. A separate script checks five strict-format examples. The extension never needs Playwright at runtime.
 
 The fixtures do not exercise signed-in pages, real send handlers, model availability or model output. Before claiming improved answer quality, use unseen tasks, include irrelevant and conflicting history, compare raw and revised prompts on the same model, and blind reviewers to the condition. Score factual preservation and task completion separately.
+
+## Windows inline preview · 0.5
+
+A separate Windows Forms process hosts a synthetic writable field. The test locates it through Windows UI Automation, rejects a stale draft, opens the orb, applies an edited prompt and verifies Undo against the original text. The test build substitutes the fixture process and skips inference. A native ChatGPT field exposed a writable interface during inspection. Full native ChatGPT and Codex edits and local question quality remain unverified.
+
+On 64-bit Windows with .NET Framework 4.x, run these commands in PowerShell from the source folder. Leave the test window focused. Exit code zero means the assertions passed.
+
+```powershell
+.\build.ps1 -TestBuild
+(Start-Process .\PDFixture.exe -Wait -PassThru).ExitCode
+```
+
+Run `.\build.ps1` for the ordinary app. The browser fixtures also check that the clickable orb uses 4.8-second shape and 3.35-second light cycles and stops under reduced motion.

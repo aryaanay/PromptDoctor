@@ -13,9 +13,18 @@ Type the short version. PromptDoctor helps turn it into a clear request inside *
 Click the moving orb next to your chat. PromptDoctor automatically checks recent user messages when Chrome AI is ready. Pick the earlier sentences you want to keep, fill in any missing detail, then click **Rewrite**. Your original draft stays intact unless you select the suggested wording. Only exact matches qualify as earlier quotes, but an exact quote can still be irrelevant. Check the model’s proposed wording separately.
 
 Without Chrome AI, local English checks suggest questions and optional instructions. Select a unique phrase before opening the orb for quick rephrasing. Reopen after an edit to undo it.
-## Windows companion
 
-[Download for Windows](https://github.com/aryaanay/PromptDoctor/releases/latest/download/PromptDoctor-Windows.zip), extract the whole folder and open **PromptDoctor.cmd**. It runs in a separate Chrome app window. Paste earlier instructions and a draft, then copy your reviewed prompt into any app. It does not monitor other windows. If Chrome AI is unavailable, copy the review request to your chat and paste the response back. This shares both fields with the chat provider and uses your normal message allowance.
+## Windows inline preview
+
+[Download for Windows](https://github.com/aryaanay/PromptDoctor/releases/latest/download/PromptDoctor-Windows.zip), extract the folder and run **PromptDoctor.exe**. Look for the orb in the system tray. Focus a draft in ChatGPT or Codex for Windows. If the app exposes a compatible writable ProseMirror field, a second orb appears just above the editor.
+
+Click it to review the draft. Edit the text or add a requirement, then choose **Rewrite**. Reopen the orb before changing windows to undo. PromptDoctor never presses Send. Right-click the tray icon to exit.
+
+This preview reads only the focused draft when you click. For drafts under 3,500 characters it asks an existing local Ollama installation for questions using `qwen2.5:1.5b` at `127.0.0.1:11434` if at least 2,400 MiB is available. It downloads nothing. Without the model you can still edit manually. Only your edits and additions go into the field. Use the extension for automatic chat context.
+
+### Other editors
+
+Right-click the tray icon and choose **Open companion**, or open **desktop.html** in Chrome. Paste earlier instructions and a draft, then copy your reviewed prompt into any app. It does not monitor other windows. If Chrome AI is unavailable, copy the review request to your chat and paste the response back. This shares both fields with the chat provider and uses your normal message allowance.
 
 ![Desktop test rejecting an unverified recurrence while preserving the word limit](docs/desktop.png)
 

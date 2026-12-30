@@ -20,7 +20,7 @@ summary{cursor:pointer;margin-top:10px;font-size:13px}article{font-size:14px;lin
 #orb[data-issue]:after{content:'';display:block;position:absolute;top:0;right:0;width:10px;height:10px;border-radius:50%;background:#864ffa;border:2px solid var(--bg)}
 #orb{position:relative}[hidden]{display:none!important}button:disabled{opacity:.6;cursor:default}
 #orb{background:transparent;box-shadow:none;animation:none;position:relative;transform:none}
-#orb:before{content:"";position:absolute;inset:1px;background:radial-gradient(ellipse 19% 12% at 30% 19%,white,transparent),radial-gradient(ellipse 52% 39% at 70% 32%,#ff82ca,transparent),radial-gradient(ellipse 60% 39% at 30% 70%,#6022e8,transparent),linear-gradient(135deg,#ffaced,#df52cc 43%,#7935fa 70%,#ffb8dc);background-size:116% 118%,142% 143%,148% 135%,100% 100%;box-shadow:inset 2px 3px 5px #fff9,inset -3px -5px 6px #41149866,0 4px 17px #b54dea66;animation:flow 7s ease-in-out infinite,light 4.7s ease-in-out infinite alternate}
+#orb:before{content:"";position:absolute;inset:1px;background:radial-gradient(ellipse 19% 12% at 30% 19%,white,transparent),radial-gradient(ellipse 52% 39% at 70% 32%,#ff82ca,transparent),radial-gradient(ellipse 60% 39% at 30% 70%,#6022e8,transparent),linear-gradient(135deg,#ffaced,#df52cc 43%,#7935fa 70%,#ffb8dc);background-size:116% 118%,142% 143%,148% 135%,100% 100%;box-shadow:inset 2px 3px 5px #fff9,inset -3px -5px 6px #41149866,0 4px 17px #b54dea66;animation:flow 4.8s ease-in-out infinite,light 3.35s ease-in-out infinite alternate}
 @keyframes flow{
 0%,100%{border-radius:55% 45% 44% 56%/58% 51% 49% 42%;transform:translateY(1px)}
 23%{border-radius:39% 61% 60% 40%/49% 42% 58% 51%;transform:translate(1px,-2px) scale(.98,1.04)}
