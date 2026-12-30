@@ -49,7 +49,7 @@ class Inline : Form {
  }
  protected override void WndProc(ref Message m){if(m.Msg==0x21){m.Result=(IntPtr)3;return;}base.WndProc(ref m);}
  protected override bool ShowWithoutActivation{get{return true;}}
- protected override CreateParams CreateParams{get{var p=base.CreateParams;p.ExStyle|=0x08000000|0x80;return p;}}
+ protected override CreateParams CreateParams{get{var p=base.CreateParams;p.ExStyle|=0x08000000|0x80|0x80000;return p;}}
  void reset(){Hide();frame.Stop();editor=null;}
  void scan(){
   if(panel!=null)return;
@@ -63,12 +63,45 @@ class Inline : Form {
    if(r.Width<160||r.Height<16){reset();return;}
    editor=e;owner=h;
    var area=Screen.FromHandle(h).WorkingArea;
-   Location=new Point(Math.Min(area.Right-43,(int)r.Right-43),Math.Max(area.Top,(int)r.Top-41));
-   if(!Visible){Show();if(SystemInformation.IsMenuAnimationEnabled)frame.Start();}
+   var anchor=new Point((int)r.Right-1,(int)r.Top);
+   if(!area.Contains(anchor)||anchor.X-area.Left<Width||GetForegroundWindow()!=h){reset();return;}
+   Location=new Point(anchor.X-Width,Math.Max(area.Top,anchor.Y-Height+1));
+   if(!Visible){
+    if(!paintOrb()){reset();return;}
+    Show();if(SystemInformation.IsMenuAnimationEnabled)frame.Start();
+   }
   }catch{reset();}
  }
- protected override void OnPaint(PaintEventArgs a){
-  var g=a.Graphics;g.SmoothingMode=SmoothingMode.AntiAlias;
+ [DllImport("gdi32.dll")] static extern IntPtr CreateCompatibleDC(IntPtr dc);
+ [DllImport("gdi32.dll")] static extern IntPtr SelectObject(IntPtr dc,IntPtr obj);
+ [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr obj);
+ [DllImport("gdi32.dll")] static extern bool DeleteDC(IntPtr dc);
+ [DllImport("user32.dll")] static extern bool UpdateLayeredWindow(IntPtr window,IntPtr screen,ref Point dest,ref Size size,IntPtr source,ref Point origin,uint key,ref uint blend,uint flags);
+ bool paintOrb(){
+  using(var bitmap=new Bitmap(42,42,System.Drawing.Imaging.PixelFormat.Format32bppPArgb)){
+   using(var g=Graphics.FromImage(bitmap))drawOrb(g);
+#if TEST
+   if(test && (bitmap.GetPixel(0,0).A!=0||bitmap.GetPixel(21,21).A!=255))throw new Exception("Unexpected orb alpha");
+#endif
+   var dc=CreateCompatibleDC(IntPtr.Zero);
+   if(dc==IntPtr.Zero)return false;
+   IntPtr handle=IntPtr.Zero,old=IntPtr.Zero;
+   try{
+    handle=bitmap.GetHbitmap(Color.FromArgb(0));
+    old=SelectObject(dc,handle);
+    if(old==IntPtr.Zero)return false;
+    var dest=Location;var origin=Point.Empty;var size=bitmap.Size;
+    uint blend=0x01ff0000; // AC_SRC_ALPHA, full opacity
+    return UpdateLayeredWindow(Handle,IntPtr.Zero,ref dest,ref size,dc,ref origin,0,ref blend,2);
+   }finally{
+    if(old!=IntPtr.Zero)SelectObject(dc,old);
+    if(handle!=IntPtr.Zero)DeleteObject(handle);
+    DeleteDC(dc);
+   }
+  }
+ }
+ void drawOrb(Graphics g){
+  g.SmoothingMode=SmoothingMode.AntiAlias;
   double t=SystemInformation.IsMenuAnimationEnabled?DateTime.UtcNow.TimeOfDay.TotalSeconds*2*Math.PI/4.8:0;
   var pts=Enumerable.Range(0,32).Select(i=>{
    double u=i*Math.PI/16,r=17.5+0.85*Math.Sin(3*u+2*t)+0.65*Math.Cos(2*u-3*t);
@@ -95,15 +128,50 @@ class Inline : Form {
  }
  class ActionButton:Button {
   public bool CloseIcon;
-  bool hover;
-  protected override void OnMouseEnter(EventArgs e){base.OnMouseEnter(e);hover=true;Invalidate();}
-  protected override void OnMouseLeave(EventArgs e){base.OnMouseLeave(e);hover=false;Invalidate();}
+#if TEST
+  public void verifyHover(){
+   OnMouseEnter(EventArgs.Empty);progress=goal;
+   using(var bmp=new Bitmap(Width,Height))
+   using(var g=Graphics.FromImage(bmp)){
+    g.Clear(Color.Magenta);
+    g.DrawString("Draft",Font,Brushes.White,0,0);
+    OnPaint(new PaintEventArgs(g,ClientRectangle));
+    if(bmp.GetPixel(0,0).ToArgb()!=Parent.BackColor.ToArgb())throw new Exception("Stale pixels under hover");
+   }
+  }
+#endif
+  readonly Timer fade=new Timer{Interval=16};
+  float progress,goal;
+  public ActionButton(){
+   SetStyle(ControlStyles.UserPaint|ControlStyles.AllPaintingInWmPaint|ControlStyles.OptimizedDoubleBuffer|ControlStyles.ResizeRedraw,true);
+   UseVisualStyleBackColor=false;
+   fade.Tick+=(s,e)=>{
+    progress+=Math.Sign(goal-progress)*Math.Min(.18f,Math.Abs(goal-progress));
+    if(Math.Abs(progress-goal)<.001f){progress=goal;fade.Stop();}
+    Invalidate();
+   };
+  }
+  protected override void Dispose(bool disposing){
+   if(disposing)fade.Dispose();
+   base.Dispose(disposing);
+  }
+  void animate(float value){
+   goal=value;
+   if(SystemInformation.IsMenuAnimationEnabled)fade.Start();
+   else{progress=goal;Invalidate();}
+  }
+  protected override void OnMouseEnter(EventArgs e){base.OnMouseEnter(e);animate(1);}
+  protected override void OnMouseLeave(EventArgs e){base.OnMouseLeave(e);animate(0);}
   protected override void OnPaint(PaintEventArgs e){
-   var g=e.Graphics;g.SmoothingMode=SmoothingMode.AntiAlias;
+   var g=e.Graphics;
+   // Own the entire buffer, including transparent corners and the hover wash.
+   g.Clear(Parent==null?BackColor:Parent.BackColor);
+   g.SmoothingMode=SmoothingMode.AntiAlias;
+   float amount=Capture&&MouseButtons==MouseButtons.Left?1.45f:progress;
    float u=Height/(CloseIcon?28f:40f);
    using(var shape=rounded(new RectangleF(1,1,Width-2,Height-2),u*10)){
-    Color fill=CloseIcon?(hover?Color.FromArgb(32,ForeColor):BackColor):
-      Enabled?(hover?Color.FromArgb(104,53,207):Color.FromArgb(119,65,224)):Color.FromArgb(32,ForeColor);
+    Color fill=CloseIcon?Color.FromArgb((int)(28*amount),ForeColor):
+      Enabled?Color.FromArgb(119-(int)(15*amount),65-(int)(12*amount),224-(int)(17*amount)):Color.FromArgb(32,ForeColor);
     using(var b=new SolidBrush(fill))g.FillPath(b,shape);
     if(Focused&&ShowFocusCues)using(var pen=new Pen(Color.MediumPurple,2*u))g.DrawPath(pen,shape);
    }
@@ -130,6 +198,10 @@ class Inline : Form {
   }
   TextBox input(int y,int height,string name){
    var t=new TextBox{Multiline=true,BorderStyle=BorderStyle.None,Bounds=box(32,y+10,264,height-20),BackColor=field,ForeColor=ForeColor,AccessibleName=name};
+   // Keep the viewport on whole lines at fractional display scales.
+   int lineHeight=TextRenderer.MeasureText("Ag",Font,Size.Empty,TextFormatFlags.NoPadding).Height;
+   int rows=y==226?3:2;
+   t.Height=rows*lineHeight;
    t.Enter+=(a,b)=>Invalidate();t.Leave+=(a,b)=>Invalidate();
    return t;
   }
@@ -142,7 +214,7 @@ class Inline : Form {
 #endif
    AutoScaleMode=AutoScaleMode.None;DoubleBuffered=true;
    Text="PromptDoctor";ShowInTaskbar=false;TopMost=true;FormBorderStyle=FormBorderStyle.None;
-   StartPosition=FormStartPosition.Manual;ClientSize=new Size(px(328),px(402));
+   StartPosition=FormStartPosition.Manual;ClientSize=new Size(px(328),px(411));
    BackColor=dark?Color.FromArgb(32,31,39):Color.White;
    ForeColor=dark?Color.FromArgb(250,248,255):Color.FromArgb(32,29,43);
    line=dark?Color.FromArgb(72,69,83):Color.FromArgb(225,221,235);
@@ -155,11 +227,11 @@ class Inline : Form {
    var brand=new Label{Text="PromptDoctor",Bounds=box(49,17,200,26),Font=new Font("Segoe UI",16*unit,FontStyle.Bold,GraphicsUnit.Pixel)};
    var close=new ActionButton{Bounds=box(284,14,28,28),CloseIcon=true,AccessibleName="Close",Cursor=Cursors.Hand,TabIndex=3};
    close.Click+=(a,b)=>Close();
-   hint=new Label{Text="Checking draft locally…",Bounds=box(20,54,288,42),ForeColor=muted,UseMnemonic=false,AutoEllipsis=true};
+   hint=new Label{Text="",Bounds=box(20,54,288,42),ForeColor=muted,UseMnemonic=false,AutoEllipsis=true};
    details=input(132,58,"Additional requirements");details.TabIndex=0;
-   preview=input(226,70,"Editable preview");preview.Text=raw;preview.TabIndex=1;
-   apply=new ActionButton{Text="Rewrite",Bounds=box(19,343,290,40),Enabled=false,Cursor=Cursors.Hand,TabIndex=2,Font=new Font("Segoe UI",14*unit,FontStyle.Bold,GraphicsUnit.Pixel)};
-   context=new CheckBox{Text="Use this chat’s context",Bounds=box(21,304,285,30),TabIndex=2,Cursor=Cursors.Hand};
+   preview=input(226,79,"Editable preview");preview.Text=raw;preview.TabIndex=1;
+   apply=new ActionButton{Text="Rewrite",Bounds=box(19,352,290,40),Enabled=false,Cursor=Cursors.Hand,TabIndex=2,Font=new Font("Segoe UI",14*unit,FontStyle.Bold,GraphicsUnit.Pixel)};
+   context=new CheckBox{Text="Use this chat’s context",Bounds=box(21,313,285,30),TabIndex=2,Cursor=Cursors.Hand};
    apply.TabIndex=3;close.TabIndex=4;
    Controls.AddRange(new Control[]{hint,details,preview,apply,context,brand,close,caption("Add context",108),caption("Draft",202)});
    MouseDown+=(a,e)=>{foreach(var t in new[]{details,preview}){var r=t.Bounds;r.Inflate(px(12),px(10));if(r.Contains(e.Location))t.Focus();}};
@@ -209,7 +281,7 @@ class Inline : Form {
   f.context.CheckedChanged+=(s,a)=>{
    var suffix=" "+ContextHint;
    if(f.context.Checked){
-    if(!preview.Text.Contains(ContextHint))preview.AppendText(suffix);
+    if(!preview.Text.Contains(ContextHint)){int start=preview.SelectionStart;preview.AppendText(suffix);preview.SelectionStart=start;preview.ScrollToCaret();}
    }else if(preview.Text.EndsWith(suffix,StringComparison.Ordinal)){
     preview.Text=preview.Text.Substring(0,preview.Text.Length-suffix.Length);
    }
@@ -226,13 +298,14 @@ class Inline : Form {
   f.FormClosed+=(s,a)=>{panel=null;reset();};
   f.Deactivate+=(s,a)=>f.Close();
   f.KeyPreview=true;f.KeyDown+=(s,a)=>{if(a.KeyCode==Keys.Escape)f.Close();};
-  Hide();frame.Stop();f.Show();f.Activate();if(canUndo){preview.Focus();apply.Text="Undo";apply.Enabled=true;}else details.Focus();
   f.showHint(canUndo?"Restore your last draft or edit it below.":"Your chat applies context when you send.");
+  f.ActiveControl=canUndo?preview:details;
+  Hide();frame.Stop();f.Show();f.Activate();
  }
  Inline(){
   FormBorderStyle=FormBorderStyle.None;TopMost=true;ShowInTaskbar=false;DoubleBuffered=true;
-  BackColor=TransparencyKey=Color.Lime;Size=new Size(42,42);StartPosition=FormStartPosition.Manual;
-  Cursor=Cursors.Hand;Click+=(s,a)=>open();frame.Tick+=(s,a)=>Invalidate();
+  Size=new Size(42,42);StartPosition=FormStartPosition.Manual;
+  Cursor=Cursors.Hand;Click+=(s,a)=>open();frame.Tick+=(s,a)=>{if(!Visible||owner!=GetForegroundWindow()||!paintOrb())reset();};
   watch.Tick+=(s,a)=>scan();
   tray.Icon=new Icon(Path.Combine(root,"PromptDoctor.ico"));tray.Text="PromptDoctor · ChatGPT and Codex";
   var menu=new ContextMenuStrip();
@@ -255,6 +328,7 @@ class Inline : Form {
     if(!app.Visible)throw new Exception("Orb not shown");
     app.OnClick(EventArgs.Empty);Application.DoEvents();
     if(app.panel==null)throw new Exception("Panel not shown");
+    foreach(var button in app.panel.Controls.OfType<ActionButton>())button.verifyHover();
     var boxes=app.panel.Controls.OfType<TextBox>().ToArray();
     boxes[1].Text="Tuesday only. Keep it brief.";
     var toggle=((Card)app.panel).context;
