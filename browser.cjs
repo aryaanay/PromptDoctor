@@ -44,6 +44,21 @@ async function check(dir,inspect){
   }
   assert.equal(await orb.evaluate(n=>getComputedStyle(n,'::before').animationDuration),'4.8s, 3.35s')
   assert.match(await orb.evaluate(n=>getComputedStyle(n,'::before').clipPath),/^polygon/)
+  // Sample the animated outline through a full cycle, including interpolated frames.
+  const radii=await orb.evaluate(n=>{
+   const a=n.getAnimations({subtree:true}).find(a=>a.animationName==='flow')
+   a.pause()
+   const values=[]
+   for(let ms=0;ms<4800;ms+=50){
+    a.currentTime=ms
+    const path=getComputedStyle(n,'::before').clipPath
+    const xy=path.match(/[\d.]+/g).map(Number)
+    for(let j=0;j<xy.length;j+=2)values.push(Math.hypot(xy[j]-50,xy[j+1]-50))
+   }
+   a.play()
+   return [Math.min(...values),Math.max(...values)]
+  })
+  assert.ok(radii[0]>=39.98&&radii[1]<=47.52&&radii[1]-radii[0]>7,JSON.stringify(radii))
   await p.emulateMedia({reducedMotion:'reduce'})
   assert.equal(await orb.evaluate(n=>getComputedStyle(n,'::before').animationName),'none')
   await p.emulateMedia({reducedMotion:'no-preference'})

@@ -24,7 +24,7 @@ summary{cursor:pointer;margin-top:10px;font-size:13px}article{font-size:14px;lin
 @keyframes flow{${Array.from({length:25},(_,k)=>{
  const t=k*Math.PI/12
  const points=Array.from({length:40},(_,i)=>{
-  const u=i*Math.PI/20,r=(17+1.65*Math.sin(3*u+2*t)+1.25*Math.cos(2*u-3*t))*2.5
+  const u=i*Math.PI/20,r=(17.5+0.85*Math.sin(3*u+2*t)+0.65*Math.cos(2*u-3*t))*2.5
   return (50+r*Math.cos(u)).toFixed(2)+'% '+(50+r*Math.sin(u)).toFixed(2)+'%'
  })
  return (100*k/24)+'%{clip-path:polygon('+points.join(',')+')}'
