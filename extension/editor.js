@@ -19,13 +19,16 @@ header button{margin:0 0 0 auto}h2{margin:5px 0}input:focus{outline:2px solid #a
 summary{cursor:pointer;margin-top:10px;font-size:13px}article{font-size:14px;line-height:1.5}
 #orb[data-issue]:after{content:'';display:block;position:absolute;top:0;right:0;width:10px;height:10px;border-radius:50%;background:#864ffa;border:2px solid var(--bg)}
 #orb{position:relative}[hidden]{display:none!important}button:disabled{opacity:.6;cursor:default}
-#orb{background:transparent;box-shadow:none;animation:none;position:relative;transform:none}
-#orb:before{content:"";position:absolute;inset:1px;background:radial-gradient(ellipse 19% 12% at 30% 19%,white,transparent),radial-gradient(ellipse 52% 39% at 70% 32%,#ff82ca,transparent),radial-gradient(ellipse 60% 39% at 30% 70%,#6022e8,transparent),linear-gradient(135deg,#ffaced,#df52cc 43%,#7935fa 70%,#ffb8dc);background-size:116% 118%,142% 143%,148% 135%,100% 100%;box-shadow:inset 2px 3px 5px #fff9,inset -3px -5px 6px #41149866,0 4px 17px #b54dea66;animation:flow 4.8s ease-in-out infinite,light 3.35s ease-in-out infinite alternate}
-@keyframes flow{
-0%,100%{border-radius:55% 45% 44% 56%/58% 51% 49% 42%;transform:translateY(1px)}
-23%{border-radius:39% 61% 60% 40%/49% 42% 58% 51%;transform:translate(1px,-2px) scale(.98,1.04)}
-47%{border-radius:64% 36% 52% 48%/39% 63% 37% 61%;transform:scale(1.05,.96)}
-74%{border-radius:48% 52% 34% 66%/62% 38% 62% 38%;transform:translate(-1px,-1px) scale(.96,1.02)}}
+#orb{filter:drop-shadow(0 3px 5px #974ae64a);background:transparent;box-shadow:none;animation:none;position:relative;transform:none}
+#orb:before{content:"";position:absolute;inset:1px;background:radial-gradient(ellipse 19% 12% at 30% 19%,white,transparent),radial-gradient(ellipse 52% 39% at 70% 32%,#ff82ca,transparent),radial-gradient(ellipse 60% 39% at 30% 70%,#6022e8,transparent),linear-gradient(135deg,#ffaced,#df52cc 43%,#7935fa 70%,#ffb8dc);background-size:116% 118%,142% 143%,148% 135%,100% 100%;box-shadow:inset 2px 3px 5px #fff9,inset -3px -5px 6px #41149866,0 4px 17px #b54dea66;animation:flow 4.8s linear infinite,light 3.35s ease-in-out infinite alternate}
+@keyframes flow{${Array.from({length:25},(_,k)=>{
+ const t=k*Math.PI/12
+ const points=Array.from({length:40},(_,i)=>{
+  const u=i*Math.PI/20,r=(17+1.65*Math.sin(3*u+2*t)+1.25*Math.cos(2*u-3*t))*2.5
+  return (50+r*Math.cos(u)).toFixed(2)+'% '+(50+r*Math.sin(u)).toFixed(2)+'%'
+ })
+ return (100*k/24)+'%{clip-path:polygon('+points.join(',')+')}'
+}).join('')}}
 @keyframes light{0%{background-position:0 0,90% 80%,10% 15%,center}55%{background-position:60% 70%,15% 40%,90% 5%,center}100%{background-position:100% 10%,45% 0,30% 95%,center}}
 @media(prefers-reduced-motion:reduce){#orb:before{animation:none;border-radius:50%}}
 main{overflow-x:hidden;overflow-wrap:anywhere}main label{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}main input[type=checkbox]{width:16px;height:16px;flex:none;margin:2px 0;accent-color:#854be8}section{width:min(326px,92vw);backdrop-filter:blur(24px);background:color-mix(in srgb,var(--bg) 91%,transparent)}</style><section hidden></section><button id="orb" aria-label="PromptDoctor" title="Review prompt"></button>`

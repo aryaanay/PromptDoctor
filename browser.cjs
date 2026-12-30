@@ -43,6 +43,7 @@ async function check(dir,inspect){
    continue
   }
   assert.equal(await orb.evaluate(n=>getComputedStyle(n,'::before').animationDuration),'4.8s, 3.35s')
+  assert.match(await orb.evaluate(n=>getComputedStyle(n,'::before').clipPath),/^polygon/)
   await p.emulateMedia({reducedMotion:'reduce'})
   assert.equal(await orb.evaluate(n=>getComputedStyle(n,'::before').animationName),'none')
   await p.emulateMedia({reducedMotion:'no-preference'})

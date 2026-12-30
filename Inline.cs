@@ -22,7 +22,7 @@ class Inline : Form {
  readonly Timer watch=new Timer{Interval=420}, frame=new Timer{Interval=40};
  readonly NotifyIcon tray=new NotifyIcon();
  AE editor; IntPtr owner; Form panel;
- string before,after; AE last;
+ DateTime restoreUntil; string before,after; AE last;
  static bool test=false;
  static string root=AppDomain.CurrentDomain.BaseDirectory;
  static string clean(string s){return s.Replace("\r\n","\n").TrimEnd('\r','\n');}
@@ -59,7 +59,7 @@ class Inline : Form {
  void scan(){
   if(panel!=null)return;
   try{
-   var h=GetForegroundWindow(); if(last!=null&&owner!=h){last=null;before=null;after=null;}
+   var h=GetForegroundWindow(); if(h==IntPtr.Zero){reset();return;} if(last!=null&&DateTime.UtcNow>restoreUntil){last=null;before=null;after=null;}
    if(!allowed(h)){reset();return;}
    var e=AE.FocusedElement;
    if(e==null||e.Current.ControlType!=ControlType.Edit||!IsDescendant(e,h)||pattern(e)==null||
@@ -76,7 +76,7 @@ class Inline : Form {
   var g=a.Graphics;g.SmoothingMode=SmoothingMode.AntiAlias;
   double t=SystemInformation.IsMenuAnimationEnabled?DateTime.UtcNow.TimeOfDay.TotalSeconds*2*Math.PI/4.8:0;
   var pts=Enumerable.Range(0,32).Select(i=>{
-   double u=i*Math.PI/16,r=17+1.65*Math.Sin(3*u+2*t)+1.25*Math.Cos(2*u-3*t);
+   double u=i*Math.PI/16,r=17.5+0.85*Math.Sin(3*u+2*t)+0.65*Math.Cos(2*u-3*t);
    return new PointF((float)(21+r*Math.Cos(u)),(float)(21+r*Math.Sin(u)));
   }).ToArray();
   using(var path=new GraphicsPath()){
@@ -118,16 +118,17 @@ class Inline : Form {
   var details=new TextBox{Multiline=true,Location=new Point(14,84),Size=new Size(292,64),BackColor=Color.FromArgb(49,46,62),ForeColor=Color.White,AccessibleName="Additional requirements"};
   var preview=new TextBox{Multiline=true,ScrollBars=ScrollBars.Vertical,Location=new Point(14,181),Size=new Size(292,88),BackColor=Color.FromArgb(49,46,62),ForeColor=Color.White,Text=raw,AccessibleName="Editable preview"};
   var apply=new Button{Text="Rewrite",FlatStyle=FlatStyle.Flat,BackColor=Color.FromArgb(110,65,215),Location=new Point(14,288),Size=new Size(292,36),Enabled=false};
-  bool canUndo=last!=null&&Automation.Compare(last,target)&&clean(after)==clean(raw);
+  bool canUndo=last!=null&&IsDescendant(target,hwnd)&&DateTime.UtcNow<=restoreUntil&&Automation.Compare(last,target)&&clean(after)==clean(raw);
   if(canUndo){details.Enabled=false;preview.Text=before;apply.Text="Undo";apply.Enabled=true;}
   details.TextChanged+=(s,a)=>{apply.Enabled=details.Text.Trim().Length>0||preview.Text!=raw;apply.Text="Rewrite";};
   preview.TextChanged+=(s,a)=>{apply.Enabled=preview.Text.Length>0&&(preview.Text!=raw||details.Text.Trim().Length>0);apply.Text="Rewrite";};
   apply.Click+=(s,a)=>{
    try{
     if(GetForegroundWindow()!=f.Handle&&GetForegroundWindow()!=hwnd){title.Text="Review window lost focus";return;}
-    replace(target,hwnd,raw,preview.Text+(details.Text.Trim().Length>0?"\r\n"+details.Text.Trim():""));
-    before=raw;after=preview.Text+(details.Text.Trim().Length>0?"\r\n"+details.Text.Trim():"");last=target;
-    f.Close();target.SetFocus();
+    var replacement=preview.Text+(details.Text.Trim().Length>0?"\r\n"+details.Text.Trim():"");
+    replace(target,hwnd,raw,replacement);
+    before=raw;after=replacement;last=target;
+    restoreUntil=DateTime.UtcNow.AddMinutes(2);f.Close();target.SetFocus();
    }catch(Exception ex){title.Text=ex.Message;apply.Enabled=false;}
   };
   apply.FlatAppearance.BorderSize=0; preview.BorderStyle=details.BorderStyle=BorderStyle.FixedSingle;
@@ -135,7 +136,7 @@ class Inline : Form {
   f.FormClosed+=(s,a)=>{panel=null;reset();};
   f.Deactivate+=(s,a)=>f.Close();
   f.KeyPreview=true;f.KeyDown+=(s,a)=>{if(a.KeyCode==Keys.Escape)f.Close();};
-  Hide();frame.Stop();f.Show();f.Activate();details.Focus();
+  Hide();frame.Stop();f.Show();f.Activate();if(canUndo){preview.Focus();apply.Text="Undo";apply.Enabled=true;}else details.Focus();
   string hint="What should the answer include? Add any missing requirements below.";
   try{
    if(!canUndo&&!test&&raw.Length>0&&raw.Length<3500){
@@ -181,7 +182,7 @@ class Inline : Form {
     if(!valid(e,h,"Tuesday only. Keep it brief."))throw new Exception("Rewrite failed "+(app.panel==null?"closed":app.panel.Controls[0].Text));
     e.SetFocus();Application.DoEvents();app.scan();app.OnClick(EventArgs.Empty);Application.DoEvents();
     var btn=app.panel.Controls.OfType<Button>().Single();
-    if(btn.Text!="Undo")throw new Exception("Undo missing "+(app.after==pattern(e).Current.Value)+" "+Automation.Compare(app.last,app.editor)+" "+btn.Text);
+    if(btn.Text!="Undo")throw new Exception("Undo missing");
     btn.PerformClick();
     if(!valid(e,h,"Tuesday only"))throw new Exception("Undo failed");
     app.tray.Dispose();

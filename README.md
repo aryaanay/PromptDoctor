@@ -18,7 +18,7 @@ Without Chrome AI, local English checks suggest questions and optional instructi
 
 [Download for Windows](https://github.com/aryaanay/PromptDoctor/releases/latest/download/PromptDoctor-Windows.zip), extract the folder and run **PromptDoctor.exe**. Look for the orb in the system tray. Focus a draft in ChatGPT or Codex for Windows. If the app exposes a compatible writable ProseMirror field, a second orb appears just above the editor.
 
-Click it to review the draft. Edit the text or add a requirement, then choose **Rewrite**. Reopen the orb before changing windows to undo. PromptDoctor never presses Send. Right-click the tray icon to exit.
+Click it to review the draft. Edit the text or add a requirement, then choose **Rewrite**. Reopen the orb in the same unchanged field within two minutes to undo. PromptDoctor never presses Send. Right-click the tray icon to exit.
 
 This preview reads only the focused draft when you click. For drafts under 3,500 characters it asks an existing local Ollama installation for questions using `qwen2.5:1.5b` at `127.0.0.1:11434` if at least 2,400 MiB is available. It downloads nothing. Without the model you can still edit manually. Only your edits and additions go into the field. Use the extension for automatic chat context.
 
