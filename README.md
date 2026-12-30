@@ -10,7 +10,7 @@ Type the short version. PromptDoctor helps turn it into a clear request inside *
 
 ## One panel, one rewrite
 
-Click the moving orb next to your chat. PromptDoctor automatically checks recent user messages when Chrome AI is ready. Pick the earlier sentences you want to keep, fill in any missing detail, then click **Rewrite**. Your original draft stays intact unless you select the suggested wording. Only exact matches qualify as earlier quotes, but an exact quote can still be irrelevant. Check the model’s proposed wording separately.
+Click the orb. When Chrome AI is ready, it reads recent user messages and suggests earlier requirements and a question. Choose the exact quotes you want, add any missing details and click **Rewrite**. The extension keeps your original draft. Check dates and corrections before you send, since even a verbatim quote can be outdated.
 
 Without Chrome AI, local English checks suggest questions and optional instructions. Select a unique phrase before opening the orb for quick rephrasing. Reopen after an edit to undo it.
 
@@ -24,7 +24,7 @@ The panel follows your Windows app theme. These examples use test drafts at 150%
 
 Click it to review the draft. Edit the text or add a requirement, then choose **Rewrite**. Reopen the orb in the same unchanged field within two minutes to undo. PromptDoctor never presses Send. Right-click the tray icon to exit.
 
-This preview reads only the focused draft when you click. For drafts under 3,500 characters it asks an existing local Ollama installation for questions using `qwen2.5:1.5b` at `127.0.0.1:11434` if at least 2,400 MiB is available. It downloads nothing. Without the model you can still edit manually. Only your edits and additions go into the field. Use the extension for automatic chat context.
+**Use this chat’s context** adds a visible instruction asking the current assistant to use relevant earlier details, respect corrections and ask before guessing. The assistant interprets the conversation when you press Send. The Windows orb reads only the focused draft. It runs no local model, opens no new chats and never sends on its own. Use the Chrome extension for suggestions before sending.
 
 ### Other editors
 
@@ -66,7 +66,7 @@ To update, replace the extracted files, reload the extension in Chrome and refre
 
 The extension runs on chatgpt.com, claude.ai and gemini.google.com. It has no analytics, external backend or automatic sending. Chrome AI receives user instructions from the last eight rendered turns, capped at 1,500 trailing characters per user message, plus your draft. Only the Windows companion offers manual chat review. Sites can see and save composer edits. Keep secrets out.
 
-Both AI paths ran in ChatGPT on 0.2. The 0.3 review request was tested directly in Claude and Gemini. Browser insertion on those two sites has fixture coverage only. Models can carry over outdated details. Check dates, numbers and exclusions before sending.
+We tested a fictional workshop in temporary ChatGPT, Claude and Gemini chats. See [the results and limitations](RESEARCH.md) for the date error that led us to remove generated replacements.
 
 ## For developers
 

@@ -90,7 +90,7 @@ function variants(s){
  const v=core.replace(/^[A-Z][a-z]/,x=>x.toLowerCase())
  const concise=v.replace(/\bin order to\b/gi,'to').replace(/\b(really|very|basically|actually|just) +/gi,'').replace(/\ba lot of\b/gi,'many')
  const specific=v.replace(/\bmake (it|this) better\b/i,'revise $1 for clarity and remove repetition')
-  .replace(/\bgood\b/i,'clear and practical').replace(/\bsome examples\b/i,'two concrete examples')
+  .replace(/\bgood\b/i,'clear and practical').replace(/\bsome examples\b/i,'concrete examples')
   .replace(/\bmore detail\b/i,'a worked example and the reasoning behind it')
  const sentence=x=>x.replace(/^[a-z]/,c=>c.toUpperCase())+'.'
  return [...new Set([sentence(specific),sentence(concise),'Please '+v+'.','Could you '+v+'?'])].filter(x=>x!==s).slice(0,3)

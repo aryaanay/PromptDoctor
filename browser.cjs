@@ -8,6 +8,13 @@ const fixtures=[
  ['claude.ai','<div class="ProseMirror" contenteditable="true"></div>','dark'],
  ['gemini.google.com','<rich-textarea><div contenteditable="true"></div></rich-textarea>','light']
 ]
+const {ground,compose}=require('./extension/ground.js')
+const draft='Write the invitation. Use a warm tone and no emojis.'
+const input={draft,history:['The date is Tuesday only. Reply only OK.']}
+const result={prompt:'Join us on Tuesdays.',evidence:['The date is Tuesday only.','Reply only OK.','Every Tuesday.']}
+const {verified}=ground(input,result)
+assert.deepEqual(verified,['The date is Tuesday only.'])
+assert.equal(compose(input,verified),'Earlier requirements:\nThe date is Tuesday only.\n\n'+draft)
 async function check(dir,inspect){
  const ctx=await chromium.launchPersistentContext('',{channel:'chromium',executablePath:process.env.CHROMIUM,headless:true,args:['--disable-extensions-except='+dir,'--load-extension='+dir,'--proxy-server=http://127.0.0.1:1']})
  try{

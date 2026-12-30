@@ -53,7 +53,7 @@ function conversation(){
 async function suggestions(raw,apply,id){
  if(!raw.trim())return add('small','Start typing in the chat.')
  const history=conversation().filter(t=>t.role==='user'&&!t.text.startsWith('PromptDoctor review:')).map(t=>t.text.slice(-1500))
- const input={draft:raw,project:'',history}
+ const input={draft:raw,project:'',history:priorFacts(history)}
  const choices=[]
  const row=(text,value)=>{
   const label=add('label','')
@@ -82,9 +82,10 @@ async function suggestions(raw,apply,id){
   field.type='text'
   field.placeholder=q
  }
+ if(history.length)row('Use this chat’s context when I send','Use the relevant details already established in this conversation. Follow my latest corrections and preserve all constraints. If a missing fact would change the result, ask me briefly instead of guessing.')
  const controller=active=new AbortController()
  const signal=controller.signal
- const timer=setTimeout(()=>controller.abort(),45000)
+ const timer=setTimeout(()=>controller.abort(),20000)
  let session
  try{
   if(await globalThis.LanguageModel?.availability()!=='available'||signal.aborted)throw Error()
@@ -95,18 +96,14 @@ async function suggestions(raw,apply,id){
   status.textContent=r.intent
   for(const quote of ground(input,r).verified)row(quote,quote)
   if(r.question.trim())ask(r.question)
-  if(r.prompt.trim()!==raw.trim()){
-   const label=add('label','')
-   const box=document.createElement('input')
-   box.type='checkbox'
-   box.onchange=()=>{input.draft=box.checked?r.prompt:raw}
-   label.append(box,'Suggested wording · '+r.prompt)
-  }
  }catch{
   if(id!==revision)return
   const d=diagnose(raw,history.join(' '))
-  status.textContent='Local checks · AI unavailable'
-  for(const [q] of d.missing)ask(q)
+  status.textContent='Quick edits'
+  for(const [q,key] of d.missing){
+   if(key==='Audience'&&input.history.some(x=>/\baudience (?:is|includes|will be)\b/i.test(x)))continue
+   ask(q)
+  }
   if(d.missing.length)row(d.guide,d.guide)
  }finally{clearTimeout(timer);session?.destroy()}
 }

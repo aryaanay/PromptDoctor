@@ -66,3 +66,13 @@ On 64-bit Windows with .NET Framework 4.x, run these commands in PowerShell from
 ```
 
 Run `.\build.ps1` for the ordinary app. The browser fixtures also check that the clickable orb uses 4.8-second shape and 3.35-second light cycles and stops under reduced motion.
+
+## Same-chat context test · 0.6
+
+We gave ChatGPT, Claude and Gemini the same fictional workshop details in temporary or incognito chats. The invitation had to target first-time volunteers, stay under 60 words, omit prices and use Tuesday only. A one-turn acknowledgement requested only OK.
+
+In the live 0.5.3 extension, Chrome AI on Claude and Gemini suggested recurring Tuesdays. On ChatGPT, local checks asked for an audience already supplied. In 0.6 the browser asks the model for evidence and a question, omits common one-turn acknowledgements and keeps generated prose out of the draft. A regression test rejects the invented recurrence and acknowledgement. The changed extension passed the three browser fixtures. Live checks above precede the change.
+
+We manually sent a follow-up identifying a one-time garden cleanup with the same context instruction the Windows checkbox adds. All three replies used Tuesday once, addressed new volunteers, stayed under 60 words and omitted prices and emojis. All three also assumed no experience was needed. This single case does not establish factual reliability. Review the answer before use.
+
+The Windows app no longer calls Ollama. The synthetic Windows editor passed context insertion, removal, Rewrite and Undo in both themes. Some runs failed the draft or write confirmation check before passing on retry. Real native insertion remains unverified.
