@@ -29,7 +29,7 @@ async function check(dir,inspect){
   body{color-scheme:${theme};margin:0;background:light-dark(#f6f5fb,#16151c);color:light-dark(#211d2e,#f9f8ff);font:18px system-ui}
   aside{margin:120px 0 0 7%;width:46%}h1{font-size:60px;letter-spacing:-3px;line-height:1.03;margin:24px 0 44px}
   label{font-size:13px;font-weight:600;opacity:.7}
-  textarea,.ProseMirror,[contenteditable]{display:block;box-sizing:border-box;margin-top:8px;font:inherit;background:light-dark(white,#24232b);color:inherit;border:1px solid #8475aa44;border-radius:22px;width:100%;padding:20px;resize:none;height:105px}
+  textarea,.ProseMirror,[contenteditable]{display:block;white-space:pre-wrap;box-sizing:border-box;margin-top:8px;font:inherit;background:light-dark(white,#24232b);color:inherit;border:1px solid #8475aa44;border-radius:22px;width:100%;padding:20px;resize:none;height:105px}
   @media(max-width:600px){aside{margin:18px;width:90%}h1,label{display:none}}
   </style><aside><label>PromptDoctor &nbsp; / &nbsp; ${site}</label><h1>Before you<br>hit send.</h1><label>Earlier in the chat</label><${chat}>For our team, focus on what changed.</${chat.split(' ')[0]}><br><label>Your draft</label>${editor}</aside>
   <script>window.sends=0;document.addEventListener('keydown',e=>{if(e.key==='Enter')window.sends++})</script>`
@@ -79,6 +79,35 @@ async function check(dir,inspect){
   await orb.click()
   await p.getByText('Undo').click()
   assert.equal(await read(),'Summarize this')
+  const long='Please please keep the start.\n'+('Keep every line intact. '.repeat(1600).trim())+'\nFinal limit: 41 words. No prices.'
+  await e.fill(long)
+  await p.waitForTimeout(350)
+  await orb.click()
+  const full=p.getByLabel('Full draft',{exact:true})
+  assert.ok(await full.inputValue()===long,'preview truncated')
+  await p.locator('.flag button').first().click()
+  assert.ok(await read()===long.replace('Please please','Please'),'wrong long rewrite')
+  await orb.click()
+  await p.getByText('Undo').click()
+  assert.ok(await read()===long,'long undo failed')
+  await e.fill('Please please send some ideas soon.')
+  await p.waitForTimeout(500)
+  await orb.click()
+  if(process.env.CAPTURE&&site==='claude.ai')await p.screenshot({path:path.join(__dirname,'docs','flags.png')})
+  await orb.click()
+  await e.fill('Send some ideas soon.')
+  await p.waitForTimeout(450)
+  assert.equal(await p.evaluate(()=>CSS.highlights.get('promptdoctor-review')?.size),2)
+  await e.fill('Please please retain every item. Final instruction: no prices.')
+  await e.evaluate(el=>el.addEventListener('paste',ev=>{
+   ev.preventDefault()
+   el.innerText=ev.clipboardData.getData('text/plain').slice(0,10)
+  },{once:true}))
+  await orb.click()
+  await p.locator('.flag button').first().click()
+  assert.equal(await p.getByLabel('Complete rewrite',{exact:true}).inputValue(),'Please retain every item. Final instruction: no prices.')
+  assert.match(await p.getByLabel('Original draft',{exact:true}).inputValue(),/^Please please/)
+  await orb.click()
   await e.fill('Please make this better')
   await e.press('Control+a')
   await orb.click()

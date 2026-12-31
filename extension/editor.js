@@ -31,7 +31,12 @@ summary{cursor:pointer;margin-top:10px;font-size:13px}article{font-size:14px;lin
 }).join('')}}
 @keyframes light{0%{background-position:0 0,90% 80%,10% 15%,center}55%{background-position:60% 70%,15% 40%,90% 5%,center}100%{background-position:100% 10%,45% 0,30% 95%,center}}
 @media(prefers-reduced-motion:reduce){#orb:before{animation:none;border-radius:50%}}
-main{overflow-x:hidden;overflow-wrap:anywhere}main label{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}main input[type=checkbox]{width:16px;height:16px;flex:none;margin:2px 0;accent-color:#854be8}section{width:min(326px,92vw);backdrop-filter:blur(24px);background:color-mix(in srgb,var(--bg) 91%,transparent)}</style><section hidden></section><button id="orb" aria-label="PromptDoctor" title="Review prompt"></button>`
+main{overflow-x:hidden;overflow-wrap:anywhere}main label{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}main input[type=checkbox]{width:16px;height:16px;flex:none;margin:2px 0;accent-color:#854be8}section{width:min(326px,92vw);backdrop-filter:blur(24px);background:color-mix(in srgb,var(--bg) 91%,transparent)}textarea{width:100%;font:inherit;color:inherit;border:1px solid var(--line);border-radius:12px;background:transparent;padding:10px;resize:vertical;min-height:120px}
+details{margin-top:10px}summary{color:inherit}
+.flag{margin:10px 0;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.flag q{font-weight:600;text-decoration:underline wavy #a77aff;text-underline-offset:4px}
+.flag small{display:block;margin:6px 0}
+</style><section hidden></section><button id="orb" aria-label="PromptDoctor" title="Review prompt"></button>`
 const panel=root.querySelector('section'),orb=root.querySelector('button')
 let e,undo,sel,body,lastDraft,revision=0,active,lastUrl,reviewDraft,reviewUrl
 function hide(){panel.hidden=true;revision++;active?.abort();panel.replaceChildren()}
@@ -42,6 +47,60 @@ function add(tag,text,click){
  if(click)n.onclick=click
  body.append(n)
  return n
+}
+// Offsets always refer to the complete original draft. Never wrap editor nodes.
+function flags(text){
+ const issues=[]
+ const skip=[...text.matchAll(/```[\s\S]*?(?:```|$)|`[^`\n]+`|https?:\/\/\S+/g)]
+ for(const [pattern,reason,fix] of [
+  [/\b(the|and|to|please|for|of|a)\s+\1\b/gi,'Repeated word',m=>m[1]],
+  [/\bin order to\b/gi,'Shorter wording',()=> 'to'],
+  [/\bdue to the fact that\b/gi,'Shorter wording',()=> 'because'],
+  [/\bmake (it|this) better\b/gi,'Which part should improve?',m=>'revise '+m[1]+' for clarity and remove repetition'],
+  [/\b(?:asap|soon|later this week)\b/gi,'What deadline and time zone should apply?'],
+  [/\b(?:a few|some|several) (?:examples|options|ideas|versions)\b/gi,'How many would be useful?'],
+  [/\b(?:etc\.?|and so on|stuff like that)(?=\s|$|[,.;])/gi,'What else must be included?']
+ ]){
+  for(const m of text.matchAll(pattern)){
+   if(issues.length>=12)break
+   if(skip.some(x=>m.index>=x.index&&m.index<x.index+x[0].length))continue
+   let replacement=fix?.(m)
+   if(replacement&&/^[A-Z]/.test(m[0]))replacement=replacement[0].toUpperCase()+replacement.slice(1)
+   issues.push({start:m.index,phrase:m[0],reason,replacement})
+  }
+ }
+ return issues.sort((a,b)=>a.start-b.start)
+}
+function mark(draft,extra=[]){
+ if(!globalThis.Highlight||!CSS.highlights)return
+ CSS.highlights.delete('promptdoctor-review')
+ if(!e||!draft)return
+ const found=flags(draft).concat(extra)
+ if(!found.length||!e.isContentEditable)return
+ const walker=document.createTreeWalker(e,NodeFilter.SHOW_TEXT)
+ const ranges=[]
+ let pos=0,node
+ while((node=walker.nextNode())){
+  const start=draft.indexOf(node.data,pos)
+  if(start<0)continue
+  pos=start+node.length
+  for(const f of found)if(f.start>=start&&f.start+f.phrase.length<=pos){
+   const range=new Range()
+   range.setStart(node,f.start-start)
+   range.setEnd(node,f.start-start+f.phrase.length)
+   ranges.push(range)
+  }
+ }
+ if(ranges.length)CSS.highlights.set('promptdoctor-review',new Highlight(...ranges))
+}
+function fullText(title,open=false){
+ const group=add('details','')
+ group.open=open
+ const summary=document.createElement('summary'),box=document.createElement('textarea')
+ box.readOnly=true
+ box.setAttribute('aria-label',title)
+ group.append(summary,box)
+ return v=>{box.value=v;summary.textContent=title+' · '+v.length.toLocaleString()+' characters'}
 }
 function conversation(){
  return [...document.querySelectorAll('[data-user-message-bubble=true],[data-message-author-role="user"],[data-dil-response],[data-message-author-role="assistant"],[data-testid="user-message"],[data-testid="assistant-message"],user-query,model-response')]
@@ -65,6 +124,25 @@ async function suggestions(raw,apply,id){
  if(sel&&raw.split(sel).length===2){
   for(const v of variants(sel))add('button',v,()=>apply(raw.replace(sel,()=>v)))
  }
+ for(const f of flags(raw)){
+  const card=add('div','')
+  card.className='flag'
+  const phrase=document.createElement('q')
+  phrase.textContent=f.phrase
+  card.append(phrase)
+  if(f.replacement){
+   card.append(add('small',f.reason))
+   card.append(add('button',f.replacement,()=>apply(raw.slice(0,f.start)+f.replacement+raw.slice(f.start+f.phrase.length))))
+  }else{
+   const answer=document.createElement('input')
+   answer.type='text'
+   answer.placeholder=f.reason
+   answer.setAttribute('aria-label',f.reason)
+   card.append(answer)
+  }
+ }
+ const update=fullText('Full draft',raw.length>500)
+ update(raw)
  const status=add('small','Checking context…')
  function proposed(){
   const quotes=choices.filter(([box])=>box.checked).map(([,q])=>q)
@@ -73,7 +151,7 @@ async function suggestions(raw,apply,id){
  }
  const button=add('button','Rewrite',()=>apply(proposed()))
  button.disabled=true
- body.oninput=body.onchange=()=>{button.disabled=proposed()===raw}
+ body.oninput=body.onchange=()=>{const next=proposed();update(next);button.disabled=next===raw}
  button.className='apply'
  panel.append(button)
  const ask=q=>{
@@ -89,13 +167,20 @@ async function suggestions(raw,apply,id){
  let session
  try{
   if(await globalThis.LanguageModel?.availability()!=='available'||signal.aborted)throw Error()
-  session=await LanguageModel.create({signal,initialPrompts:[{role:'system',content:directions}]})
+  session=await LanguageModel.create({signal,initialPrompts:[{role:'system',content:directions+' When the question concerns unclear wording, also return phrase, an exact short substring of the latest draft that needs clarification. Otherwise return an empty phrase.'}]})
   const r=parseReview(await session.prompt(JSON.stringify(input),{signal}))
   if(id!==revision)return
   if(!r)throw Error()
   status.textContent=r.intent
   for(const quote of ground(input,r).verified)row(quote,quote)
-  if(r.question.trim())ask(r.question)
+  if(r.question.trim()){
+   const phrase=typeof r.phrase==='string'?r.phrase.trim():''
+   if(phrase&&phrase.length<=100&&raw.indexOf(phrase)>=0&&raw.indexOf(phrase)===raw.lastIndexOf(phrase)){
+    mark(raw,[{phrase,start:raw.indexOf(phrase)}])
+    add('q',phrase)
+   }
+   ask(r.question)
+  }
  }catch{
   if(id!==revision)return
   const d=diagnose(raw,history.join(' '))
@@ -117,18 +202,42 @@ function review(){
  panel.append(header,body)
  header.append(add('b','PromptDoctor'))
  const raw=reviewDraft=read(),url=reviewUrl=location.href
+ const target=e
  const apply=value=>{
+  if(target!==e||id!==revision)return
+  const recover=message=>{
+   if(id!==revision||url!==location.href)return
+   revision++;active?.abort()
+   reviewDraft=read()
+   body.replaceChildren()
+   add('p',message)
+   fullText('Complete rewrite',true)(value)
+   fullText('Original draft')(raw)
+   panel.querySelector('.apply')?.remove()
+  }
   if(!e.isConnected||url!==location.href||read()!==raw){hide();return}
-  if(e.querySelector('[contenteditable=false],img,button,a,strong,b,em,i,pre,code,ul,ol,table,svg,[data-mention]'))return add('p','This draft includes rich content. Copy the preview to keep it intact.')
+  if(e.querySelector('[contenteditable=false],img,button,a,strong,b,em,i,pre,code,ul,ol,table,svg,[data-mention]'))return recover('Rich formatting detected. Copy the complete text below to avoid replacing formatted content.')
+  if(e.maxLength>=0&&value.length>e.maxLength)return recover('This editor limits the length. Your draft is untouched.')
   e.focus()
   if(e.tagName==='TEXTAREA'){
    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(e,value)
    e.dispatchEvent(new Event('input',{bubbles:true}))
   }else{
-   window.getSelection().selectAllChildren(e)
-   document.execCommand('insertText',false,value)
+   const selection=window.getSelection()
+   selection.selectAllChildren(e)
+   // Let rich editors process a plain-text paste as one transaction.
+   const data=new DataTransfer()
+   data.setData('text/plain',value)
+   const fallback=e.dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,bubbles:true,cancelable:true}))
+   if(fallback&&read()===raw){
+    selection.selectAllChildren(e)
+    document.execCommand('insertText',false,value)
+   }
   }
-  if(read()===raw&&value!==raw)return add('p','Editor declined the change. Copy the preview instead.')
+  const normalized=s=>s.replace(/\r\n/g,'\n').replace(/\u00a0/g,' ').replace(/\n{2,}/g,'\n\n')
+  const same=()=>normalized(read())===normalized(value)
+  if(!same())return recover('The editor did not accept the complete change. Both versions are below.')
+  reviewDraft=read()
   undo={e,url,before:raw,after:read()}
   hide()
  }
@@ -149,18 +258,26 @@ function locate(){
  }[location.hostname]
  const candidates=[...document.querySelectorAll(selector)].filter(n=>n.offsetWidth&&n.offsetHeight&&(n.isContentEditable||n.tagName==='TEXTAREA'))
  const next=candidates.length===1?candidates[0]:null
- if(next!==e||lastUrl!==location.href){lastUrl=location.href;hide();e=next;undo=null;lastDraft=null;sel=''}
+ if(next!==e||lastUrl!==location.href){lastUrl=location.href;hide();e=next;undo=null;lastDraft=null;sel='';mark('')}
  if(e){
   const draft=read()
   if(!panel.hidden&&draft!==reviewDraft)hide()
   if(draft!==lastDraft){
    lastDraft=draft
-   orb.toggleAttribute('data-issue',!!draft.trim()&&diagnose(draft).missing.length>0)
+   mark(draft)
+   orb.toggleAttribute('data-issue',!!draft.trim()&&(flags(draft).length>0||diagnose(draft).missing.length>0))
    if(undo&&undo.after!==draft)undo=null
   }
  }
  host.style.display=e?'block':'none'
 }
 locate()
+let typing
+document.addEventListener('input',ev=>{
+ if(e&&(ev.target===e||e.contains(ev.target))){
+  clearTimeout(typing)
+  typing=setTimeout(locate,220)
+ }
+},true)
 setInterval(locate,800)
 })()

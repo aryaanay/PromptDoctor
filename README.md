@@ -8,6 +8,14 @@ Type the short version. PromptDoctor helps turn it into a clear request inside *
 
 **Free extension. No API key. You press Send.**
 
+## See what needs a second look
+
+![Inline flags for a repeated word, an unclear quantity and a vague deadline in a test editor](docs/flags.png)
+
+In supported Chrome editors, violet underlines mark phrases as you type. Open the orb to fix a repeated word or answer a question about a deadline or quantity. These English checks run locally. When Chrome AI is available, its review can also flag a phrase it finds ambiguous. Plain text areas show suggestions in the panel.
+
+Open **Full draft** to check the entire proposed text. If the editor immediately reports a partial change, the panel offers both versions for manual recovery. Check the text before sending.
+
 ## One panel, one rewrite
 
 Click the orb. When Chrome AI is ready, it reads recent user messages and suggests earlier requirements and a question. Choose the exact quotes you want, add any missing details and click **Rewrite**. The extension keeps your original draft. Check dates and corrections before you send, since even a verbatim quote can be outdated.
@@ -24,7 +32,7 @@ The panel follows your Windows app theme. These examples use test drafts at 150%
 
 Click it to review the draft. Edit the text or add a requirement, then choose **Rewrite**. Reopen the orb in the same unchanged field within two minutes to undo. PromptDoctor never presses Send. Right-click the tray icon to exit.
 
-**Use this chat’s context** adds a visible instruction asking the current assistant to use relevant earlier details, respect corrections and ask before guessing. The assistant interprets the conversation when you press Send. The Windows orb reads only the focused draft. It runs no local model, opens no new chats and never sends on its own. Use the Chrome extension for suggestions before sending.
+**Use this chat’s context** adds a visible instruction asking the current assistant to use relevant earlier details, respect corrections and ask before guessing. The assistant interprets the conversation when you press Send. The Windows orb reads only the focused draft. It runs no local model, opens no new chats and never sends on its own. Windows shows one clickable wording suggestion above the draft when it finds a match. Longer drafts get a scrolling preview. Chrome adds live underlines and supports on-device chat review.
 
 ### Other editors
 
@@ -67,6 +75,10 @@ To update, replace the extracted files, reload the extension in Chrome and refre
 The extension runs on chatgpt.com, claude.ai and gemini.google.com. It has no analytics, external backend or automatic sending. Chrome AI receives user instructions from the last eight rendered turns, capped at 1,500 trailing characters per user message, plus your draft. Only the Windows companion offers manual chat review. Sites can see and save composer edits. Keep secrets out.
 
 We tested a fictional workshop in temporary ChatGPT, Claude and Gemini chats. See [the results and limitations](RESEARCH.md) for the date error that led us to remove generated replacements.
+
+## Chat skill
+
+[PromptDoctor Full Draft Review](skill/SKILL.md) works inside a chat on the text you provide. It asks the assistant to identify up to three issues and check every section before returning a complete rewrite. It has no access to other chats.
 
 ## For developers
 

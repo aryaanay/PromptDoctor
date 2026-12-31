@@ -76,3 +76,9 @@ In the live 0.5.3 extension, Chrome AI on Claude and Gemini suggested recurring 
 We manually sent a follow-up identifying a one-time garden cleanup with the same context instruction the Windows checkbox adds. All three replies used Tuesday once, addressed new volunteers, stayed under 60 words and omitted prices and emojis. All three also assumed no experience was needed. This single case does not establish factual reliability. Review the answer before use.
 
 The Windows app no longer calls Ollama. The synthetic Windows editor passed context insertion, removal, Rewrite and Undo in both themes. Some runs failed the draft or write confirmation check before passing on retry. Real native insertion remains unverified.
+
+## Long drafts and inline feedback · 0.7
+
+The Windows test editor exposed only 2,000 characters of a 40,030-character draft through ValuePattern. Reading the full TextPattern document recovered its final marker. Both theme runs checked the exact 2,000-character boundary and the longer edit, plus the ordinary Rewrite and Undo flow. Editors without full text access may still require manual review.
+
+Chromium fixtures for ChatGPT, Claude and Gemini each tested a draft over 38,000 characters, a repeated word near the start, a final exclusion and Undo. Each also simulated a paste cut to ten characters and checked access to the original and complete proposed text. These tests cover synchronous changes. They cannot guarantee what a provider later saves or sends. Highlight checks used the browser highlight registry and a screenshot. No live provider results are claimed for this build.
