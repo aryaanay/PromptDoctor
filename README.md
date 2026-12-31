@@ -78,7 +78,13 @@ We tested a fictional workshop in temporary ChatGPT, Claude and Gemini chats. Se
 
 ## Chat skill
 
-[PromptDoctor Full Draft Review](skill/SKILL.md) works inside a chat on the text you provide. It asks the assistant to identify up to three issues and check every section before returning a complete rewrite. It has no access to other chats.
+[PromptDoctor Full Draft Review](https://agensi.io/skills/promptdoctor-full-draft-review) works inside a chat on the text you provide. It asks the assistant to identify up to three issues and check every section before returning a complete rewrite. It has no access to other chats.
+
+[Read the skill instructions](skill/SKILL.md)
+
+[![Example draft](docs/preview1.png)](docs/preview1.png)
+
+[See the flagged phrases](docs/preview2.png) · [Read the complete rewrite](docs/preview3.png)
 
 ## For developers
 
