@@ -233,6 +233,9 @@ class Inline : Form {
    t.Enter+=(a,b)=>Invalidate();t.Leave+=(a,b)=>Invalidate();
    return t;
   }
+#if TEST
+  public void SimulateDeactivation(){OnDeactivate(EventArgs.Empty);}
+#endif
   public Card(string raw){
    using(var g=CreateGraphics())unit=g.DpiX/96f;
    bool dark=true;
@@ -335,17 +338,26 @@ class Inline : Form {
     preview.Text=preview.Text.Substring(0,preview.Text.Length-suffix.Length);
    }
   };
+  bool applying=false;
   apply.Click+=(s,a)=>{
+   if(applying)return;
    try{
     if(GetForegroundWindow()!=f.Handle&&GetForegroundWindow()!=hwnd){f.showHint("Review window lost focus");return;}
     var replacement=preview.Text+(details.Text.Trim().Length>0?"\r\n"+details.Text.Trim():"");
+    applying=true;
+#if TEST
+    if(test)f.SimulateDeactivation();
+    if(f.IsDisposed)throw new Exception("Closed during apply");
+#endif
     replace(target,hwnd,raw,replacement);
     before=raw;after=replacement;last=target;
-    restoreUntil=DateTime.UtcNow.AddMinutes(2);f.Close();target.SetFocus();
-   }catch(Exception ex){f.showHint(ex.Message);apply.Enabled=false;}
+    restoreUntil=DateTime.UtcNow.AddMinutes(2);f.Close();
+    if(GetForegroundWindow()==hwnd)target.SetFocus();
+   }catch(Exception ex){if(!f.IsDisposed){f.showHint(ex.Message);apply.Enabled=false;}}
+   finally{applying=false;}
   };
   f.FormClosed+=(s,a)=>{panel=null;reset();};
-  f.Deactivate+=(s,a)=>f.Close();
+  f.Deactivate+=(s,a)=>{if(!applying)f.Close();};
   f.KeyPreview=true;f.KeyDown+=(s,a)=>{if(a.KeyCode==Keys.Escape)f.Close();};
   f.showHint(canUndo?"Restore your last draft or edit it below.":"Your chat applies context when you send.");
   f.ActiveControl=canUndo?preview:details;
